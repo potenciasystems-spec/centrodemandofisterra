@@ -1,0 +1,2482 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centro de Mando // Fisterra Energy</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        fisterra: {
+                            navy: '#0A192F',
+                            navyLight: '#0D223A',
+                            emerald: '#00A878',
+                            cyan: '#0077B6',
+                            charcoal: '#1E293B',
+                            slateText: '#334155',
+                            mist: '#F8FAFC',
+                            surface: '#F1F5F9',
+                            border: '#CBD5E1'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter (Neo-Grotesque / Geometric Sans) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            background-color: #FFFFFF;
+            color: #1E293B;
+            max-width: 100vw;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .pb-safe {
+            padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+        }
+        /* Hide scrollbars cleanly where needed */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Smooth sidebar transition */
+        #mainSidebar {
+            transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar-collapsed {
+            width: 4.5rem !important;
+        }
+        .sidebar-collapsed .nav-label,
+        .sidebar-collapsed .nav-section-title,
+        .sidebar-collapsed .sidebar-badge,
+        .sidebar-collapsed .sidebar-footer-details {
+            display: none;
+        }
+        .sidebar-collapsed .nav-btn {
+            justify-content: center;
+            padding-left: 0;
+            padding-right: 0;
+        }
+    </style>
+</head>
+<body class="bg-white text-fisterra-charcoal h-[100dvh] flex flex-col overflow-hidden">
+
+    <!-- DEMO LOGIN SCREEN (Selección rápida de usuario sin contraseña) -->
+    <div id="demoLoginOverlay" class="fixed inset-0 bg-fisterra-navy z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white border border-fisterra-border w-full max-w-md rounded-2xl shadow-2xl p-5 sm:p-8 space-y-5 my-auto">
+            <div class="border-b border-slate-200 pb-3.5">
+                <h1 class="text-xl sm:text-2xl font-bold text-fisterra-navy tracking-[-0.02em]">Centro de Mando</h1>
+                <p class="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">Fisterra Energy</p>
+            </div>
+
+            <div class="space-y-1.5">
+                <p class="text-[11px] font-semibold text-fisterra-navy uppercase tracking-wider">Acceso Demo // Selecciona un Perfil</p>
+                <p class="text-xs text-fisterra-slateText leading-relaxed">Elige el usuario con el que deseas iniciar sesión en la plataforma (sin contraseña requerida):</p>
+            </div>
+
+            <div class="space-y-2.5">
+                <button onclick="loginAsDemoUser('directivo')" class="w-full text-left p-3.5 rounded-xl border border-fisterra-border hover:border-fisterra-navy active:bg-fisterra-mist hover:bg-fisterra-mist transition-all flex items-center justify-between group">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-lg bg-fisterra-navy text-white flex items-center justify-center font-bold text-xs flex-shrink-0">HV</div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-fisterra-navy truncate">Dr. Hilario Valenzuela</p>
+                            <p class="text-[11px] text-slate-500 truncate">Directivo • Visibilidad Total Ejecutiva</p>
+                        </div>
+                    </div>
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-fisterra-navy transition-colors flex-shrink-0 ml-2"></i>
+                </button>
+
+                <button onclick="loginAsDemoUser('operador')" class="w-full text-left p-3.5 rounded-xl border border-fisterra-border hover:border-fisterra-cyan active:bg-fisterra-mist hover:bg-fisterra-mist transition-all flex items-center justify-between group">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-lg bg-fisterra-cyan text-white flex items-center justify-center font-bold text-xs flex-shrink-0">AH</div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-fisterra-navy truncate">Amellaly Hernández</p>
+                            <p class="text-[11px] text-slate-500 truncate">Operador • Validaciones, Buzón & Censo</p>
+                        </div>
+                    </div>
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-fisterra-cyan transition-colors flex-shrink-0 ml-2"></i>
+                </button>
+
+                <button onclick="loginAsDemoUser('subcontratista')" class="w-full text-left p-3.5 rounded-xl border border-fisterra-border hover:border-fisterra-emerald active:bg-fisterra-mist hover:bg-fisterra-mist transition-all flex items-center justify-between group">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-lg bg-fisterra-emerald text-white flex items-center justify-center font-bold text-xs flex-shrink-0">F1</div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-fisterra-navy truncate">Empresa F1</p>
+                            <p class="text-[11px] text-slate-500 truncate">Subcontratista • Candado "La Joya"</p>
+                        </div>
+                    </div>
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-fisterra-emerald transition-colors flex-shrink-0 ml-2"></i>
+                </button>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                <span>PostgreSQL SSOT • RBAC</span>
+                <span>iPhone 16 / Galaxy S25 Ready</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOP HEADER BAR (Adaptive Desktop + Portrait Mobile Layout) -->
+    <header class="bg-fisterra-navy text-white border-b border-slate-800 px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-2 z-30 flex-shrink-0">
+        <!-- Row 1 on Mobile: Brand + Actions -->
+        <div class="flex items-center justify-between gap-2 w-full md:w-auto">
+            <div class="flex items-center space-x-2.5 sm:space-x-4 min-w-0">
+                <!-- Sidebar Collapse Toggle Button (Desktop) -->
+                <button onclick="toggleSidebar()" title="Retraer / Expandir menú lateral" class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-fisterra-navyLight border border-slate-700/70 transition-colors hidden md:flex items-center justify-center">
+                    <i data-lucide="panel-left" class="w-4 h-4" id="sidebarToggleIcon"></i>
+                </button>
+
+                <!-- Brand Identity: ONLY "Centro de Mando" and "Fisterra Energy" -->
+                <div class="leading-tight min-w-0">
+                    <h1 class="font-bold text-sm sm:text-base tracking-[-0.02em] text-white truncate">Centro de Mando</h1>
+                    <p class="text-[11px] sm:text-xs font-medium text-slate-300 tracking-wide truncate">Fisterra Energy</p>
+                </div>
+
+                <!-- Desktop Global Project Selector -->
+                <div class="hidden md:flex items-center bg-fisterra-navyLight rounded-lg px-2.5 py-1.5 border border-slate-700/80">
+                    <span class="text-[11px] text-slate-400 pr-1.5 font-medium uppercase tracking-wider hidden lg:inline">Proyecto:</span>
+                    <select id="globalProjectSelect" onchange="switchProject(this.value)" class="bg-transparent text-xs text-white font-semibold focus:outline-none cursor-pointer">
+                        <option value="todos" class="bg-fisterra-navy text-white">Todos (3 Plantas)</option>
+                        <option value="cerro_colorado" class="bg-fisterra-navy text-white">Cerro Colorado (Sayula)</option>
+                        <option value="haab_kiin" class="bg-fisterra-navy text-white">Haab Kiin (Yucatán)</option>
+                        <option value="san_simon" class="bg-fisterra-navy text-white">San Simón (San Quintín)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Mobile Quick Right Controls (Bell + Avatar + Logout) -->
+            <div class="flex md:hidden items-center space-x-1.5 flex-shrink-0">
+                <button onclick="toggleMobileSearchBar()" title="Buscador Global 360°" class="p-2 bg-fisterra-navyLight active:bg-slate-800 border border-slate-700 rounded-lg text-slate-200">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                </button>
+                <button onclick="toggleNotificationsPanel()" class="p-2 bg-fisterra-navyLight active:bg-slate-800 border border-slate-700 rounded-lg relative text-slate-200">
+                    <i data-lucide="bell" class="w-4 h-4"></i>
+                    <span id="notifBadgeCountMobile" class="absolute -top-1 -right-1 px-1.5 bg-fisterra-emerald text-white text-[10px] font-bold rounded-full">2</span>
+                </button>
+                <div class="w-8 h-8 rounded-lg bg-fisterra-cyan text-white flex items-center justify-center font-bold text-xs" id="userAvatarMobile">
+                    HV
+                </div>
+                <button onclick="logoutSession()" title="Cerrar Sesión" class="p-2 bg-fisterra-navyLight active:bg-rose-900/60 border border-slate-700 text-rose-400 rounded-lg">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Row 2 on Mobile: Full-width Project Selector & Active Profile Pill -->
+        <div class="flex md:hidden items-center justify-between gap-2 pt-1.5 border-t border-slate-800/90">
+            <div class="flex-1 flex items-center bg-fisterra-navyLight rounded-lg px-2.5 py-1.5 border border-slate-700/80 min-w-0">
+                <span class="text-[10px] text-slate-400 pr-1.5 font-semibold uppercase tracking-wider flex-shrink-0">Planta:</span>
+                <select id="mobileProjectSelect" onchange="switchProject(this.value)" class="w-full bg-transparent text-xs text-white font-semibold focus:outline-none truncate">
+                    <option value="todos" class="bg-fisterra-navy text-white">Todos (3 Plantas)</option>
+                    <option value="cerro_colorado" class="bg-fisterra-navy text-white">Cerro Colorado (Sayula)</option>
+                    <option value="haab_kiin" class="bg-fisterra-navy text-white">Haab Kiin (Yucatán)</option>
+                    <option value="san_simon" class="bg-fisterra-navy text-white">San Simón (San Quintín)</option>
+                </select>
+            </div>
+            <span id="mobileUserPill" class="text-[10px] font-semibold text-fisterra-emerald bg-fisterra-navyLight border border-slate-700/80 px-2.5 py-1.5 rounded-lg truncate max-w-[42%]">
+                Dr. Hilario V.
+            </span>
+        </div>
+
+        <!-- Expandable Mobile Search Bar -->
+        <div id="mobileSearchDrawer" class="hidden md:hidden pt-1">
+            <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+                <input type="text" id="mobileTopSearchInput" onkeyup="handleTopSearch(this.value)" placeholder="Buscar Nombre, Teléfono, CURP o RFC..." class="w-full bg-fisterra-navyLight border border-slate-700 rounded-lg pl-9 pr-4 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-fisterra-cyan">
+            </div>
+        </div>
+
+        <!-- Desktop Global Search Bar (Módulo B) -->
+        <div class="relative flex-1 max-w-md hidden xl:block" id="topGlobalSearchContainer">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+            <input type="text" id="topSearchInput" onkeyup="handleTopSearch(this.value)" placeholder="Buscador Global 360°: Nombre, Teléfono, CURP o RFC..." class="w-full bg-fisterra-navyLight border border-slate-700 rounded-lg pl-9 pr-4 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-fisterra-cyan transition-colors">
+        </div>
+
+        <!-- Desktop Notifications & Active User Info & Logout -->
+        <div class="hidden md:flex items-center space-x-3">
+            <!-- Notifications Bell with Dropdown -->
+            <div class="relative">
+                <button onclick="toggleNotificationsPanel()" class="p-2 bg-fisterra-navyLight hover:bg-slate-800 border border-slate-700 rounded-lg relative text-slate-200 transition-colors">
+                    <i data-lucide="bell" class="w-4 h-4"></i>
+                    <span id="notifBadgeCount" class="absolute -top-1.5 -right-1.5 px-1.5 py-0.2 bg-fisterra-emerald text-white text-[10px] font-bold rounded-full">2</span>
+                </button>
+            </div>
+
+            <!-- Active User Info & Logout Button -->
+            <div class="flex items-center space-x-2 border-l border-slate-700 pl-3">
+                <div class="w-8 h-8 rounded-lg bg-fisterra-cyan text-white flex items-center justify-center font-bold text-xs" id="userAvatar">
+                    HV
+                </div>
+                <div class="hidden lg:block text-left">
+                    <p class="text-xs font-semibold text-white" id="userNameLabel">Dr. Hilario Valenzuela</p>
+                    <p class="text-[10px] text-fisterra-emerald font-medium" id="userRoleLabel">Directivo Fisterra</p>
+                </div>
+                <button onclick="logoutSession()" title="Cerrar Sesión" class="ml-1 px-2.5 py-1.5 bg-fisterra-navyLight hover:bg-rose-900/60 border border-slate-700 hover:border-rose-700 text-slate-200 hover:text-white rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5 text-rose-400"></i>
+                    <span>Cerrar Sesión</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- SHARED NOTIFICATIONS DROPDOWN PANEL (Works on Mobile & Desktop) -->
+    <div id="notificationsPanel" class="hidden fixed top-24 md:top-14 right-3 left-3 sm:left-auto sm:right-6 sm:w-96 bg-white border border-fisterra-border rounded-xl shadow-2xl z-50 overflow-hidden text-fisterra-charcoal">
+        <div class="p-3 bg-fisterra-navy text-white flex items-center justify-between">
+            <span class="text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-fisterra-emerald"></i> Centro de Aprobaciones
+            </span>
+            <button onclick="toggleNotificationsPanel()" class="text-[11px] text-slate-300 hover:text-white">Cerrar</button>
+        </div>
+        <div id="notificationsList" class="max-h-72 overflow-y-auto divide-y divide-slate-200 text-xs">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <!-- MAIN APP LAYOUT -->
+    <div class="flex flex-1 overflow-hidden bg-white">
+
+        <!-- COLLAPSIBLE LEFT SIDEBAR NAVIGATION (Starts Collapsed by Default) -->
+        <aside class="w-64 sidebar-collapsed bg-fisterra-mist border-r border-fisterra-border flex flex-col justify-between flex-shrink-0 z-10 hidden md:flex" id="mainSidebar">
+            <nav class="p-3.5 space-y-1.5">
+                <p class="nav-section-title text-[10px] uppercase tracking-[0.06em] text-slate-500 font-semibold px-3 mb-2">Módulos Operativos</p>
+                
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" title="Módulo A: Cockpit Directivo" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-xs font-semibold transition-all bg-fisterra-navy text-white shadow-sm">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 flex-shrink-0 text-fisterra-emerald"></i>
+                    <span class="nav-label truncate">Módulo A: Cockpit Directivo</span>
+                </button>
+
+                <button onclick="switchTab('expediente')" id="nav-expediente" title="Módulo B: Expediente 360°" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-xs font-medium text-fisterra-slateText hover:bg-slate-200/70 hover:text-fisterra-navy transition-all">
+                    <i data-lucide="folder-search" class="w-4 h-4 flex-shrink-0"></i>
+                    <span class="nav-label truncate">Módulo B: Expediente 360°</span>
+                </button>
+
+                <button onclick="switchTab('subcontratistas')" id="nav-subcontratistas" title="Módulo C: Control La Joya" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-xs font-medium text-fisterra-slateText hover:bg-slate-200/70 hover:text-fisterra-navy transition-all">
+                    <i data-lucide="lock" class="w-4 h-4 flex-shrink-0"></i>
+                    <span class="nav-label truncate">Módulo C: "La Joya"</span>
+                    <span class="sidebar-badge ml-auto bg-fisterra-cyan/10 text-fisterra-cyan text-[10px] font-bold px-1.5 py-0.5 rounded border border-fisterra-cyan/20">RBAC</span>
+                </button>
+
+                <button onclick="switchTab('buzon')" id="nav-buzon" title="Módulo D: Buzón Quejas y Sugerencias" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-xs font-medium text-fisterra-slateText hover:bg-slate-200/70 hover:text-fisterra-navy transition-all">
+                    <i data-lucide="message-square-warning" class="w-4 h-4 flex-shrink-0"></i>
+                    <span class="nav-label truncate">Módulo D: Buzón Interno</span>
+                    <span id="buzonPendingBadge" class="sidebar-badge ml-auto bg-amber-100 text-amber-800 text-[10px] font-bold px-1.5 py-0.5 rounded border border-amber-300 tabular-nums">3</span>
+                </button>
+
+                <button onclick="switchTab('censo')" id="nav-censo" title="Módulo E: Censo Casa por Casa" class="nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-xs font-medium text-fisterra-slateText hover:bg-slate-200/70 hover:text-fisterra-navy transition-all">
+                    <i data-lucide="home" class="w-4 h-4 flex-shrink-0"></i>
+                    <span class="nav-label truncate">Módulo E: Censo Territorial</span>
+                    <span class="sidebar-badge ml-auto bg-emerald-100 text-emerald-800 text-[10px] font-bold px-1.5 py-0.5 rounded border border-emerald-300">LIVE</span>
+                </button>
+            </nav>
+
+            <!-- Bottom System Status -->
+            <div class="p-3.5 border-t border-fisterra-border bg-fisterra-surface/60">
+                <div class="bg-white rounded-lg p-3 border border-fisterra-border space-y-2 sidebar-footer-details">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="text-slate-600 font-medium flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-fisterra-emerald"></span> Sync Odoo API
+                        </span>
+                        <span class="text-fisterra-emerald font-semibold tabular-nums text-[10px]">OK (12ms)</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="text-slate-600 font-medium">PostgreSQL SSOT</span>
+                        <span class="text-fisterra-navy font-semibold text-[10px]">Activo</span>
+                    </div>
+                    <div class="pt-1.5 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-600">
+                        <span>Seguridad PII / SAT</span>
+                        <span class="text-fisterra-cyan font-bold">2FA</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CONTENT AREA (Pure White #FFFFFF Canvas) -->
+        <main class="flex-1 overflow-y-auto bg-white p-3.5 sm:p-6 lg:p-8 pb-28 md:pb-24 relative" id="mainContentArea">
+
+            <!-- ================= MODULE A: DASHBOARD DIRECTIVO ================= -->
+            <section id="tab-dashboard" class="space-y-4 sm:space-y-6">
+                <!-- Executive Header Block -->
+                <div class="bg-fisterra-mist p-4 sm:p-6 rounded-xl border border-fisterra-border flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3.5 sm:gap-4">
+                    <div class="w-full lg:w-auto">
+                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1.5">
+                            <span class="bg-fisterra-navy text-white text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded font-semibold tracking-wide uppercase" id="currentProjectBadge">Todos los Proyectos (3 Plantas)</span>
+                            <span class="text-slate-500 text-[11px] sm:text-xs font-medium">• PostgreSQL SSOT</span>
+                        </div>
+                        <h2 class="text-lg sm:text-xl lg:text-2xl font-semibold text-fisterra-navy tracking-[-0.01em] leading-[1.25]" id="dashboardTitle">Cockpit Ejecutivo & Semáforo de Riesgo</h2>
+                        <p class="text-xs lg:text-sm text-fisterra-slateText mt-1 leading-relaxed">Visibilidad operativa en tiempo real de fuerza laboral y proveedores acreditados.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                        <!-- Toggle Trabajadores vs Proveedores -->
+                        <div class="bg-white p-1 rounded-lg border border-fisterra-border flex flex-1 sm:flex-initial text-xs shadow-sm">
+                            <button onclick="setEntityFilter('todos')" id="btn-ent-todos" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 rounded-md bg-fisterra-navy text-white font-semibold transition-all">Todos</button>
+                            <button onclick="setEntityFilter('trabajador')" id="btn-ent-trabajador" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 rounded-md text-fisterra-slateText hover:text-fisterra-navy font-semibold transition-all">Trabajadores</button>
+                            <button onclick="setEntityFilter('proveedor')" id="btn-ent-proveedor" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 rounded-md text-fisterra-slateText hover:text-fisterra-navy font-semibold transition-all">Proveedores</button>
+                        </div>
+                        <button onclick="showToast('Reporte ejecutivo PDF con auditoría generado')" class="w-full sm:w-auto justify-center px-3.5 py-2 bg-white hover:bg-fisterra-surface text-fisterra-navy text-xs font-semibold rounded-lg border border-fisterra-border flex items-center gap-1.5 transition-all shadow-sm">
+                            <i data-lucide="file-text" class="w-4 h-4 text-fisterra-cyan"></i> Exportar PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Risk Alert Banner (Dynamic based on >48h pending threshold) -->
+                <div id="riskAlertBanner" class="hidden bg-rose-50 border border-rose-300 p-3.5 sm:p-4 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div class="flex items-start sm:items-center gap-3">
+                        <div class="p-2 bg-rose-100 text-rose-700 rounded-lg flex-shrink-0">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xs sm:text-sm font-bold text-rose-900" id="riskAlertTitle">Alerta de Semáforo de Riesgo: Cuello de Botella Operativo</h4>
+                            <p class="text-[11px] sm:text-xs text-rose-700 mt-0.5" id="riskAlertDesc">Este proyecto supera el umbral de solicitudes pendientes de revisión por más de 48 horas.</p>
+                        </div>
+                    </div>
+                    <button onclick="switchTab('expediente')" class="w-full sm:w-auto px-4 py-2 bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold rounded-lg whitespace-nowrap transition-colors">
+                        Revisar Pendientes
+                    </button>
+                </div>
+
+                <!-- KPIs Cards Row (2x2 Grid on Portrait Mobile, 4 cols on Desktop) -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <!-- KPI 1 -->
+                    <div class="bg-fisterra-mist border border-fisterra-border p-3.5 sm:p-5 rounded-xl relative overflow-hidden hover:border-fisterra-cyan transition-all">
+                        <div class="flex items-center justify-between gap-1">
+                            <p class="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">Total Registrados</p>
+                            <div class="bg-white border border-slate-200 p-1.5 sm:p-2 rounded-lg text-fisterra-navy flex-shrink-0">
+                                <i data-lucide="users" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <h3 class="text-2xl sm:text-3xl font-bold text-fisterra-navy tabular-nums" id="kpiTotalRegistrados">2,845</h3>
+                            <span class="text-[10px] sm:text-[11px] text-slate-500 font-medium block mt-0.5 truncate" id="kpiSubBreakdown">(2,610 Trab / 235 Prov)</span>
+                        </div>
+                        <div class="mt-2.5 flex items-center text-[11px] sm:text-xs text-fisterra-emerald font-semibold">
+                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 mr-1 flex-shrink-0"></i> <span class="truncate">Capa 1 Activa</span>
+                        </div>
+                    </div>
+
+                    <!-- KPI 2: Embudo de Conversión -->
+                    <div class="bg-fisterra-mist border border-fisterra-border p-3.5 sm:p-5 rounded-xl relative overflow-hidden hover:border-fisterra-cyan transition-all">
+                        <div class="flex items-center justify-between gap-1">
+                            <p class="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">Conversión</p>
+                            <div class="bg-white border border-slate-200 p-1.5 sm:p-2 rounded-lg text-fisterra-cyan flex-shrink-0">
+                                <i data-lucide="filter" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+                            </div>
+                        </div>
+                        <h3 class="text-base sm:text-2xl font-bold text-fisterra-navy mt-2.5 tabular-nums leading-tight" id="kpiConversionFunnel">100% ➔ 68% ➔ 24%</h3>
+                        <div class="mt-2.5 flex items-center text-[11px] sm:text-xs text-fisterra-cyan font-semibold truncate" id="kpiConversionDetail">
+                            1,944 Aptos • 682 Cont.
+                        </div>
+                    </div>
+
+                    <!-- KPI 3: Pendientes > 48h -->
+                    <div class="bg-fisterra-mist border border-fisterra-border p-3.5 sm:p-5 rounded-xl relative overflow-hidden hover:border-fisterra-cyan transition-all">
+                        <div class="flex items-center justify-between gap-1">
+                            <p class="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">Pendientes > 48h</p>
+                            <div class="bg-white border border-slate-200 p-1.5 sm:p-2 rounded-lg text-amber-600 flex-shrink-0">
+                                <i data-lucide="clock" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex items-baseline gap-1.5 mt-2">
+                            <h3 class="text-2xl sm:text-3xl font-bold text-fisterra-navy tabular-nums" id="kpiPendientes48">18</h3>
+                            <span class="text-[10px] sm:text-xs text-slate-500 font-medium truncate">/ Máx 15</span>
+                        </div>
+                        <div class="mt-2.5 flex items-center text-[11px] sm:text-xs text-slate-600 font-medium truncate">
+                            SLA SAT / RENAPO
+                        </div>
+                    </div>
+
+                    <!-- KPI 4: Semáforo de Riesgo -->
+                    <div class="bg-fisterra-mist border border-fisterra-border p-3.5 sm:p-5 rounded-xl relative overflow-hidden transition-all" id="kpiSemaforoCard">
+                        <div class="flex items-center justify-between gap-1">
+                            <p class="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">Semáforo Riesgo</p>
+                            <div class="bg-white border border-slate-200 p-1.5 sm:p-2 rounded-lg text-fisterra-navy flex-shrink-0">
+                                <i data-lucide="activity" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+                            </div>
+                        </div>
+                        <h3 class="text-sm sm:text-lg font-bold text-rose-700 mt-2.5 flex items-center gap-1.5 leading-tight" id="kpiSemaforoText">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-600 flex-shrink-0"></span> <span>Riesgo Alto</span>
+                        </h3>
+                        <div class="mt-2.5 flex items-center text-[11px] sm:text-xs text-slate-600 font-medium truncate" id="kpiSemaforoSub">
+                            Cerro Colorado >48h
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GLOBAL CROSS-MODULE INSIGHTS (All Modules A, B, C, D, E) -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-[11px] sm:text-xs font-bold text-fisterra-navy uppercase tracking-wider flex items-center gap-1.5">
+                            <i data-lucide="layers" class="w-4 h-4 text-fisterra-emerald"></i> Inteligencia Consolidada (Módulos B–E)
+                        </h3>
+                        <span class="text-[10px] sm:text-[11px] text-slate-500">En vivo</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                        <!-- Insight Módulo B -->
+                        <div onclick="switchTab('expediente')" class="cursor-pointer bg-white border border-fisterra-border hover:border-fisterra-navy p-3.5 sm:p-4 rounded-xl shadow-sm transition-all space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-fisterra-navy bg-slate-100 px-2 py-0.5 rounded">Módulo B • 360°</span>
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400"></i>
+                            </div>
+                            <p class="text-lg sm:text-xl font-bold text-fisterra-navy tabular-nums" id="insightModBVal">98.4% Validados IA</p>
+                            <p class="text-[11px] text-fisterra-slateText leading-snug" id="insightModBDesc">OCR INE y opinión 32-D SAT automatizados desde WhatsApp Capa 1.</p>
+                        </div>
+
+                        <!-- Insight Módulo C -->
+                        <div onclick="switchTab('subcontratistas')" class="cursor-pointer bg-white border border-fisterra-border hover:border-fisterra-cyan p-3.5 sm:p-4 rounded-xl shadow-sm transition-all space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-fisterra-cyan bg-sky-50 px-2 py-0.5 rounded">Módulo C • "La Joya"</span>
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400"></i>
+                            </div>
+                            <p class="text-lg sm:text-xl font-bold text-fisterra-navy tabular-nums" id="insightModCVal">1 Solicitud Pendiente</p>
+                            <p class="text-[11px] text-fisterra-slateText leading-snug" id="insightModCDesc">Subcontratistas operando con candado PII activo y aprobación directiva.</p>
+                        </div>
+
+                        <!-- Insight Módulo D -->
+                        <div onclick="switchTab('buzon')" class="cursor-pointer bg-white border border-fisterra-border hover:border-amber-500 p-3.5 sm:p-4 rounded-xl shadow-sm transition-all space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-50 px-2 py-0.5 rounded">Módulo D • Buzón</span>
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400"></i>
+                            </div>
+                            <p class="text-lg sm:text-xl font-bold text-fisterra-navy tabular-nums" id="insightModDVal">3 Reportes Abiertos</p>
+                            <p class="text-[11px] text-fisterra-slateText leading-snug" id="insightModDDesc">50% anónimos protegidos • Principales temas: logística y EPP.</p>
+                        </div>
+
+                        <!-- Insight Módulo E -->
+                        <div onclick="switchTab('censo')" class="cursor-pointer bg-white border border-fisterra-border hover:border-fisterra-emerald p-3.5 sm:p-4 rounded-xl shadow-sm transition-all space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">Módulo E • Censo</span>
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400"></i>
+                            </div>
+                            <p class="text-lg sm:text-xl font-bold text-fisterra-emerald tabular-nums" id="insightModEVal">86% Impacto Positivo</p>
+                            <p class="text-[11px] text-fisterra-slateText leading-snug" id="insightModEDesc">79% de hogares censados desean trabajar en la planta fotovoltaica.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+                    <!-- Donut Chart: Estatus -->
+                    <div class="bg-white border border-fisterra-border p-4 sm:p-5 rounded-xl flex flex-col justify-between shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-xs sm:text-sm font-semibold text-fisterra-navy flex items-center gap-2">
+                                <i data-lucide="pie-chart" class="w-4 h-4 text-fisterra-emerald"></i> Estatus de Validaciones
+                            </h4>
+                            <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">Tiempo Real</span>
+                        </div>
+                        <div class="relative h-48 sm:h-56 flex items-center justify-center">
+                            <canvas id="statusDonutChart"></canvas>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-slate-200 text-xs text-fisterra-slateText tabular-nums" id="donutLegend">
+                            <!-- Updated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Bar Chart: Demanda por Oficio / Giro -->
+                    <div class="bg-white border border-fisterra-border p-4 sm:p-5 rounded-xl flex flex-col justify-between shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-xs sm:text-sm font-semibold text-fisterra-navy flex items-center gap-2" id="barChartTitle">
+                                <i data-lucide="bar-chart-3" class="w-4 h-4 text-fisterra-cyan"></i> Demanda por Oficio / Giro
+                            </h4>
+                            <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">Top 5</span>
+                        </div>
+                        <div class="relative h-48 sm:h-56 flex items-center justify-center">
+                            <canvas id="tradesBarChart"></canvas>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-4 pt-3 border-t border-slate-200 text-center" id="barChartFooter">
+                            Distribución de especialidades requeridas en infraestructura.
+                        </p>
+                    </div>
+
+                    <!-- Line Chart: Curva de Registros -->
+                    <div class="bg-white border border-fisterra-border p-4 sm:p-5 rounded-xl flex flex-col justify-between shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-xs sm:text-sm font-semibold text-fisterra-navy flex items-center gap-2">
+                                <i data-lucide="trending-up" class="w-4 h-4 text-fisterra-emerald"></i> Curva de Registros
+                            </h4>
+                            <div class="bg-fisterra-mist p-0.5 rounded-lg border border-fisterra-border flex text-[10px]">
+                                <button onclick="toggleTimeScale('semana')" id="btn-time-semana" class="px-2.5 py-0.5 rounded bg-fisterra-navy text-white font-semibold">Semana</button>
+                                <button onclick="toggleTimeScale('dia')" id="btn-time-dia" class="px-2.5 py-0.5 rounded text-slate-600 hover:text-fisterra-navy font-semibold">Día</button>
+                            </div>
+                        </div>
+                        <div class="relative h-48 sm:h-56 flex items-center justify-center">
+                            <canvas id="registrationsLineChart"></canvas>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-4 pt-3 border-t border-slate-200 text-center">
+                            Ingresos verificados desde Capa 1 (WhatsApp Bot).
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= MODULE B: EXPEDIENTE 360 ================= -->
+            <section id="tab-expediente" class="space-y-4 sm:space-y-6 hidden">
+                <div class="bg-fisterra-mist p-4 sm:p-6 rounded-xl border border-fisterra-border flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3.5">
+                    <div>
+                        <h2 class="text-lg sm:text-xl lg:text-2xl font-semibold text-fisterra-navy tracking-[-0.01em]">Trazabilidad Total // Expediente 360°</h2>
+                        <p class="text-xs lg:text-sm text-fisterra-slateText mt-1">Búsqueda por Nombre, Teléfono, CURP o RFC. Inspección fiscal SAT, historial IA y auditoría.</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+                        <select id="expStatusFilter" onchange="filterExpedientes()" class="bg-white border border-fisterra-border rounded-lg px-3 py-2 text-xs text-fisterra-navy font-medium focus:outline-none focus:border-fisterra-cyan">
+                            <option value="todos">Todos los Estatus</option>
+                            <option value="Pendiente">Pendientes (>48h alerta)</option>
+                            <option value="Apto">Aptos</option>
+                            <option value="En proceso">En proceso subcontratista</option>
+                            <option value="Contratado">Contratados</option>
+                        </select>
+                        <div class="relative flex-1 lg:w-80">
+                            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+                            <input type="text" id="searchInput" onkeyup="filterExpedientes()" placeholder="Nombre, Teléfono, CURP o RFC..." class="w-full bg-white border border-fisterra-border rounded-lg pl-9 pr-4 py-2 text-xs text-fisterra-navy focus:outline-none focus:border-fisterra-cyan">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile Card List for Expedientes (Shown on Portrait Mobile, Table on Desktop) -->
+                <div id="expedienteMobileCards" class="grid grid-cols-1 gap-3 md:hidden">
+                    <!-- Populated dynamically by JS -->
+                </div>
+
+                <!-- Desktop Table of Records -->
+                <div class="hidden md:block bg-white border border-fisterra-border rounded-xl overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-fisterra-mist text-slate-600 border-b border-fisterra-border uppercase font-semibold text-[10px] tracking-[0.05em]">
+                                    <th class="p-4">Tipo / Nombre Completo</th>
+                                    <th class="p-4">Proyecto</th>
+                                    <th class="p-4">Oficio / Giro SAT</th>
+                                    <th class="p-4">CURP / RFC & Teléfono</th>
+                                    <th class="p-4">Estatus Actual</th>
+                                    <th class="p-4 text-right">Ficha 360°</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expedienteTableBody" class="divide-y divide-slate-200 text-fisterra-charcoal">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= MODULE C: CONTROL SUBCONTRATISTAS ("LA JOYA") ================= -->
+            <section id="tab-subcontratistas" class="space-y-6 hidden">
+                
+                <!-- SUBCONTRACTOR LOGIN GATE -->
+                <div id="subcontractorLoginGate" class="hidden max-w-md mx-auto my-8 bg-white border border-fisterra-border rounded-xl p-7 shadow-xl space-y-5">
+                    <div class="text-center space-y-2">
+                        <div class="w-12 h-12 bg-fisterra-navy text-white rounded-xl flex items-center justify-center mx-auto">
+                            <i data-lucide="lock" class="w-5 h-5 text-fisterra-emerald"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-fisterra-navy">Acceso Restringido Subcontratistas</h3>
+                        <p class="text-xs text-slate-500">Candado Operativo "La Joya" // Fisterra Energy</p>
+                    </div>
+                    <div class="space-y-3.5 text-xs">
+                        <div>
+                            <label class="block text-fisterra-slateText font-semibold mb-1">Empresa Subcontratista</label>
+                            <select id="loginSubCompany" class="w-full bg-fisterra-mist border border-fisterra-border rounded-lg p-2.5 text-fisterra-navy font-semibold">
+                                <option value="Empresa F1">Empresa F1 (Contratista Principal)</option>
+                                <option value="Montajes Electromecánicos del Sur">Montajes Electromecánicos del Sur (Soldadura)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-fisterra-slateText font-semibold mb-1">Usuario Asignado</label>
+                            <input type="text" id="loginSubUser" value="empresa_f1_ops" class="w-full bg-fisterra-mist border border-fisterra-border rounded-lg p-2.5 text-fisterra-navy font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-fisterra-slateText font-semibold mb-1">Usuario Asignado</label>
+                            <input type="text" id="loginSubUser" value="gmi_contrataciones" class="w-full bg-fisterra-mist border border-fisterra-border rounded-lg p-2.5 text-fisterra-navy font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-fisterra-slateText font-semibold mb-1">Contraseña Corporativa</label>
+                            <input type="password" id="loginSubPass" value="••••••••••••" class="w-full bg-fisterra-mist border border-fisterra-border rounded-lg p-2.5 text-fisterra-navy">
+                        </div>
+                    </div>
+                    <button onclick="authenticateSubcontractor()" class="w-full py-2.5 bg-fisterra-cyan hover:bg-sky-700 text-white font-semibold text-xs rounded-lg shadow-sm transition-all">
+                        Iniciar Sesión Segura
+                    </button>
+                </div>
+
+                    <!-- SUBCONTRACTOR ACTIVE WORKSPACE -->
+                <div id="subcontractorWorkspace" class="space-y-4 sm:space-y-6">
+                    <div class="bg-fisterra-mist p-4 sm:p-6 rounded-xl border border-fisterra-border flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3.5">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                <span class="bg-fisterra-navy text-white text-[10px] px-2.5 py-0.5 rounded font-semibold uppercase tracking-wider">Módulo "La Joya"</span>
+                                <span class="text-slate-600 text-xs font-semibold" id="activeSubCompanyLabel">Vista Supervisión Directivo / Subcontratista</span>
+                            </div>
+                            <h2 class="text-lg sm:text-xl lg:text-2xl font-semibold text-fisterra-navy tracking-[-0.01em]">Bolsa de Talento Aprobada ("Apto") & Asignación</h2>
+                            <p class="text-xs lg:text-sm text-fisterra-slateText mt-1">Visibilidad limitada a personal <strong>"Apto"</strong> con datos personales enmascarados. Notifica a <strong>Amellaly / Hilario</strong>.</p>
+                        </div>
+                        <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                            <button id="btnLogoutSub" onclick="logoutSubcontractor()" class="hidden px-3.5 py-2.5 bg-white hover:bg-slate-100 text-fisterra-navy font-semibold text-xs rounded-lg border border-fisterra-border">
+                                Cerrar Sesión
+                            </button>
+                            <button onclick="openRequestModal()" class="w-full sm:w-auto justify-center px-5 py-2.5 bg-fisterra-cyan hover:bg-sky-700 text-white font-semibold text-xs rounded-lg shadow-sm flex items-center gap-2 transition-all">
+                                <i data-lucide="user-plus" class="w-4 h-4"></i> Solicitar Personal
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filter Talent Pool by Trade needed -->
+                    <div class="bg-white p-3.5 sm:p-4 rounded-xl border border-fisterra-border flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                            <span class="text-xs font-semibold text-fisterra-navy flex items-center gap-1.5">
+                                <i data-lucide="filter" class="w-4 h-4 text-fisterra-cyan"></i> Filtrar por Oficio:
+                            </span>
+                            <select id="subTradeFilter" onchange="renderTalentPool()" class="bg-fisterra-mist border border-fisterra-border rounded-lg px-3 py-2 text-xs text-fisterra-navy font-semibold focus:outline-none">
+                                <option value="todos">Todos los Oficios Aptos</option>
+                                <option value="Albañil">Albañilería / Obra Civil</option>
+                                <option value="Soldador">Soldadura Industrial</option>
+                                <option value="Electricista">Electricidad</option>
+                                <option value="Seguridad">Seguridad Industrial</option>
+                            </select>
+                        </div>
+                        <span class="text-xs text-fisterra-emerald font-semibold tabular-nums" id="aptoCountLabel">Mostrando candidatos en estatus "Apto"</span>
+                    </div>
+
+                    <!-- Talent Pool Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5" id="talentPoolGrid">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                    <!-- Active Subcontractor Requests & Traceability Table -->
+                    <div class="bg-white border border-fisterra-border rounded-xl p-5 space-y-4 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-semibold text-fisterra-navy flex items-center gap-2">
+                                <i data-lucide="clipboard-check" class="w-4 h-4 text-fisterra-emerald"></i> Trazabilidad de Solicitudes y Asignaciones
+                            </h3>
+                            <span class="text-[11px] text-slate-500 font-medium">Aprobación requerida por Amellaly / Hilario</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-fisterra-mist text-slate-600 border-b border-fisterra-border uppercase text-[10px] tracking-[0.05em]">
+                                        <th class="p-3">Folio</th>
+                                        <th class="p-3">Subcontratista</th>
+                                        <th class="p-3">Proyecto / Oficio</th>
+                                        <th class="p-3">Cant. / Fecha</th>
+                                        <th class="p-3">Personal Asignado</th>
+                                        <th class="p-3">Estatus Fisterra</th>
+                                        <th class="p-3 text-right">Acción Directivo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="subRequestsTableBody" class="divide-y divide-slate-200 text-fisterra-charcoal">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= MODULE D: BUZÓN INTERNO DE QUEJAS Y SUGERENCIAS ================= -->
+            <section id="tab-buzon" class="space-y-6 hidden">
+                <div class="bg-fisterra-mist p-5 sm:p-6 rounded-xl border border-fisterra-border flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                            <span class="bg-fisterra-navy text-white text-[10px] px-2.5 py-0.5 rounded font-semibold uppercase tracking-wider">Canal Ético & Operativo</span>
+                            <span class="text-slate-600 text-xs font-medium">• Vinculado a Buzón Interno de Trabajadores</span>
+                        </div>
+                        <h2 class="text-xl lg:text-2xl font-semibold text-fisterra-navy tracking-[-0.01em]">Gestión de Quejas y Sugerencias</h2>
+                        <p class="text-xs lg:text-sm text-fisterra-slateText mt-1">Recepción centralizada de reportes enviados por trabajadores mediante su <strong>ID / CURP</strong> o bajo modalidad <strong>Anónima Protegida</strong>.</p>
+                    </div>
+                    <button onclick="openNewTicketModal()" class="w-full sm:w-auto px-4 py-2.5 bg-fisterra-cyan hover:bg-sky-700 text-white text-xs font-semibold rounded-lg shadow-sm flex items-center justify-center gap-2 transition-all">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> Simular Envío desde Buzón
+                    </button>
+                </div>
+
+                <!-- Summary KPIs for Buzón -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-fisterra-mist border border-fisterra-border p-4 rounded-xl">
+                        <p class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Total Reportes</p>
+                        <h3 class="text-2xl font-bold text-fisterra-navy mt-1 tabular-nums" id="buzonTotalCount">4</h3>
+                    </div>
+                    <div class="bg-fisterra-mist border border-fisterra-border p-4 rounded-xl">
+                        <p class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Pendientes / En Revisión</p>
+                        <h3 class="text-2xl font-bold text-amber-600 mt-1 tabular-nums" id="buzonOpenCount">3</h3>
+                    </div>
+                    <div class="bg-fisterra-mist border border-fisterra-border p-4 rounded-xl">
+                        <p class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Identificados (ID/CURP)</p>
+                        <h3 class="text-2xl font-bold text-fisterra-cyan mt-1 tabular-nums" id="buzonIdentifiedCount">2</h3>
+                    </div>
+                    <div class="bg-fisterra-mist border border-fisterra-border p-4 rounded-xl">
+                        <p class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Anónimos Protegidos</p>
+                        <h3 class="text-2xl font-bold text-fisterra-emerald mt-1 tabular-nums" id="buzonAnonCount">2</h3>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="bg-white p-4 rounded-xl border border-fisterra-border flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="buzonFilterIdentity" onchange="renderBuzonTickets()" class="bg-fisterra-mist border border-fisterra-border rounded-lg px-3 py-1.5 text-xs text-fisterra-navy font-semibold focus:outline-none">
+                            <option value="todos">Todas las Modalidades</option>
+                            <option value="Identificado">Con ID de Trabajador</option>
+                            <option value="Anónimo">Anónimo</option>
+                        </select>
+                        <select id="buzonFilterType" onchange="renderBuzonTickets()" class="bg-fisterra-mist border border-fisterra-border rounded-lg px-3 py-1.5 text-xs text-fisterra-navy font-semibold focus:outline-none">
+                            <option value="todos">Quejas y Sugerencias</option>
+                            <option value="Queja">Solo Quejas</option>
+                            <option value="Sugerencia">Solo Sugerencias</option>
+                        </select>
+                    </div>
+                    <span class="text-[11px] text-slate-500">Trazabilidad directa para Comité de Ética y Operaciones</span>
+                </div>
+
+                <!-- Tickets List -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="buzonTicketsGrid">
+                    <!-- Populated dynamically by JS -->
+                </div>
+            </section>
+
+            <!-- ================= MODULE E: CENSO COMUNITARIO CASA POR CASA ================= -->
+            <section id="tab-censo" class="space-y-6 hidden">
+                <div class="bg-fisterra-mist p-5 sm:p-6 rounded-xl border border-fisterra-border flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                            <span class="bg-fisterra-navy text-white text-[10px] px-2.5 py-0.5 rounded font-semibold uppercase tracking-wider">Inteligencia Social & Territorial</span>
+                            <span class="text-slate-600 text-xs font-medium">• Recepción en Tiempo Real de Brigadas Casa por Casa</span>
+                        </div>
+                        <h2 class="text-xl lg:text-2xl font-semibold text-fisterra-navy tracking-[-0.01em]">Censo Comunitario // Planta Fotovoltaica</h2>
+                        <p class="text-xs lg:text-sm text-fisterra-slateText mt-1">Consolidación analítica en tiempo real de percepción social, conocimiento del proyecto e intención de empleo local en las comunidades aledañas.</p>
+                    </div>
+                    <button onclick="simulateNewCensoEntry()" class="w-full sm:w-auto px-4 py-2.5 bg-fisterra-emerald hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm flex items-center justify-center gap-2 transition-all">
+                        <i data-lucide="radio" class="w-4 h-4"></i> Simular Ingreso de Encuesta en Campo
+                    </button>
+                </div>
+
+                <!-- 3 Core Census Questions Intelligence Cards -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <!-- Question 1 -->
+                    <div class="bg-white border border-fisterra-border p-5 rounded-xl shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-fisterra-cyan bg-sky-50 px-2 py-0.5 rounded">Pregunta 1 • Posicionamiento</span>
+                            <span class="text-xs font-bold text-fisterra-navy tabular-nums" id="censoTotalViviendas">1,420 hogares</span>
+                        </div>
+                        <h4 class="text-xs sm:text-sm font-bold text-fisterra-navy leading-snug">¿Conoce usted el proyecto de Fisterra Energy?</h4>
+                        <div class="space-y-2 pt-1">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-fisterra-emerald">Sí lo conoce</span>
+                                <span class="tabular-nums text-fisterra-navy" id="censoQ1YesPct">74% (1,051)</span>
+                            </div>
+                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div id="censoQ1Bar" class="bg-fisterra-emerald h-full rounded-full transition-all" style="width: 74%"></div>
+                            </div>
+                            <div class="flex justify-between text-[11px] text-slate-500">
+                                <span>No lo conoce aún</span>
+                                <span class="tabular-nums" id="censoQ1NoPct">26% (369)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Question 2 -->
+                    <div class="bg-white border border-fisterra-border p-5 rounded-xl shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-fisterra-emerald bg-emerald-50 px-2 py-0.5 rounded">Pregunta 2 • Licencia Social</span>
+                            <span class="text-xs font-bold text-fisterra-emerald tabular-nums" id="censoQ2Badge">Aceptación Alta</span>
+                        </div>
+                        <h4 class="text-xs sm:text-sm font-bold text-fisterra-navy leading-snug">¿Considera que el impacto del proyecto en su localidad será positivo o negativo?</h4>
+                        <div class="space-y-2 pt-1">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-fisterra-emerald">Impacto Positivo</span>
+                                <span class="tabular-nums text-fisterra-navy" id="censoQ2PosPct">86% (1,221)</span>
+                            </div>
+                            <div class="w-full bg-rose-100 h-2.5 rounded-full overflow-hidden">
+                                <div id="censoQ2Bar" class="bg-fisterra-emerald h-full rounded-full transition-all" style="width: 86%"></div>
+                            </div>
+                            <div class="flex justify-between text-[11px] text-slate-500">
+                                <span>Impacto Negativo / Dudas</span>
+                                <span class="tabular-nums text-rose-700 font-medium" id="censoQ2NegPct">14% (199)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Question 3 -->
+                    <div class="bg-white border border-fisterra-border p-5 rounded-xl shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-fisterra-navy bg-slate-100 px-2 py-0.5 rounded">Pregunta 3 • Bolsa Laboral</span>
+                            <span class="text-xs font-bold text-fisterra-cyan tabular-nums" id="censoQ3Badge">Potencial Reclutamiento</span>
+                        </div>
+                        <h4 class="text-xs sm:text-sm font-bold text-fisterra-navy leading-snug">¿Estaría interesado(a) en trabajar con Fisterra Energy durante la construcción de la planta fotovoltaica?</h4>
+                        <div class="space-y-2 pt-1">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-fisterra-cyan">Sí interesa trabajar</span>
+                                <span class="tabular-nums text-fisterra-navy" id="censoQ3YesPct">79% (1,122)</span>
+                            </div>
+                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div id="censoQ3Bar" class="bg-fisterra-cyan h-full rounded-full transition-all" style="width: 79%"></div>
+                            </div>
+                            <div class="flex justify-between text-[11px] text-slate-500">
+                                <span>No interesa / Otro empleo</span>
+                                <span class="tabular-nums" id="censoQ3NoPct">21% (298)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Chart + Recent Field Records -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Comparative Bar Chart -->
+                    <div class="bg-white border border-fisterra-border p-5 rounded-xl shadow-sm flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-sm font-semibold text-fisterra-navy flex items-center gap-2">
+                                <i data-lucide="bar-chart-2" class="w-4 h-4 text-fisterra-emerald"></i> Comparativa de Respuestas
+                            </h4>
+                            <span class="text-[10px] text-slate-400 font-semibold uppercase">Tiempo Real</span>
+                        </div>
+                        <div class="relative h-56">
+                            <canvas id="censoBarChart"></canvas>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-3 pt-2 border-t border-slate-100 text-center">
+                            Alimentación directa desde tabletas de brigadistas en campo.
+                        </p>
+                    </div>
+
+                    <!-- Live Field Stream Table -->
+                    <div class="lg:col-span-2 bg-white border border-fisterra-border rounded-xl overflow-hidden shadow-sm flex flex-col">
+                        <div class="p-4 bg-fisterra-mist border-b border-fisterra-border flex items-center justify-between">
+                            <h4 class="text-xs font-bold text-fisterra-navy uppercase tracking-wider">Últimos Registros Recibidos en Tiempo Real (Casa por Casa)</h4>
+                            <span class="text-[11px] text-fisterra-emerald font-semibold flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-fisterra-emerald animate-pulse"></span> Flujo Activo
+                            </span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-white text-slate-500 border-b border-slate-200 uppercase text-[10px] tracking-wider">
+                                        <th class="p-3">Folio / Localidad</th>
+                                        <th class="p-3">1. ¿Conoce Fisterra?</th>
+                                        <th class="p-3">2. Impacto</th>
+                                        <th class="p-3">3. ¿Interés Trabajar?</th>
+                                        <th class="p-3 text-right">Hora</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="censoStreamTableBody" class="divide-y divide-slate-200 text-fisterra-charcoal">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- NATIVE-STYLE FIXED BOTTOM NAVIGATION BAR FOR MOBILE (iPhone 16 / Galaxy S24 & S25) -->
+    <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-fisterra-border z-30 pb-safe px-1.5 pt-1.5 shadow-[0_-4px_16px_rgba(10,25,47,0.06)]">
+        <div class="grid grid-cols-5 gap-1">
+            <button onclick="switchTab('dashboard')" id="mob-nav-dashboard" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-lg bg-fisterra-navy text-white transition-colors">
+                <i data-lucide="layout-dashboard" class="w-4 h-4 mb-0.5 text-fisterra-emerald"></i>
+                <span class="text-[10px] font-semibold tracking-tight leading-none">Cockpit</span>
+            </button>
+            <button onclick="switchTab('expediente')" id="mob-nav-expediente" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-fisterra-slateText hover:bg-fisterra-mist transition-colors">
+                <i data-lucide="folder-search" class="w-4 h-4 mb-0.5"></i>
+                <span class="text-[10px] font-semibold tracking-tight leading-none">360°</span>
+            </button>
+            <button onclick="switchTab('subcontratistas')" id="mob-nav-subcontratistas" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-fisterra-slateText hover:bg-fisterra-mist transition-colors">
+                <i data-lucide="lock" class="w-4 h-4 mb-0.5"></i>
+                <span class="text-[10px] font-semibold tracking-tight leading-none">La Joya</span>
+            </button>
+            <button onclick="switchTab('buzon')" id="mob-nav-buzon" class="mob-nav-btn relative flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-fisterra-slateText hover:bg-fisterra-mist transition-colors">
+                <i data-lucide="message-square-warning" class="w-4 h-4 mb-0.5"></i>
+                <span class="text-[10px] font-semibold tracking-tight leading-none">Buzón</span>
+            </button>
+            <button onclick="switchTab('censo')" id="mob-nav-censo" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-fisterra-slateText hover:bg-fisterra-mist transition-colors">
+                <i data-lucide="home" class="w-4 h-4 mb-0.5"></i>
+                <span class="text-[10px] font-semibold tracking-tight leading-none">Censo</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- SIMULATE BUZÓN SUBMISSION MODAL (MÓDULO D) -->
+    <div id="newTicketModal" class="fixed inset-0 bg-fisterra-navy/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-fisterra-border w-full max-w-md rounded-xl shadow-2xl overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-fisterra-navy text-white">
+                <h3 class="text-sm font-bold flex items-center gap-2">
+                    <i data-lucide="message-square-plus" class="w-4 h-4 text-fisterra-emerald"></i> Buzón Interno de Trabajadores
+                </h3>
+                <button onclick="closeNewTicketModal()" class="p-1.5 text-slate-300 hover:text-white rounded-lg hover:bg-fisterra-navyLight">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-4 sm:p-5 space-y-3.5 text-xs bg-white">
+                <div>
+                    <label class="block text-fisterra-slateText font-semibold mb-1">Modalidad de Envío</label>
+                    <select id="ticketMode" onchange="toggleTicketWorkerIdField()" class="w-full bg-fisterra-mist border border-fisterra-border rounded-lg p-2.5 text-fisterra-navy font-semibold">
+                        <option value="Identificado">Identificado (Con Número ID de Trabajador)</option>
+                        <option value="Anónimo">Anónimo (Identidad Oculta)</option>
+                    </select>
+                </div>
+                <div id="ticketWorkerIdWrapper">
+                    <label class="block text-fisterra-slateText font-semibold mb-1">Número de Identificación del Trabajador</label>
+                    <input type="text" id="ticketWorkerId" value="TRAB-101 // Juan Pérez Gómez" class="w-full bg-white border border-fisterra-border rounded-lg p-2.5 text-fisterra-navy font-medium">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-fisterra-slateText font-semibold mb-1">Tipo de Registro</label>
+                        <select id="ticketType" class="w-full bg-white border border-fisterra-border rounded-lg p-2.5 text-fisterra-navy font-medium">
+                            <option value="Queja">Queja Operativa</option>
+                            <option value="Sugerencia">Sugerencia de Mejora</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-fisterra-slateText font-semibold mb-1">Planta / Proyecto</label>
+                        <select id="ticketProject" class="w-full bg-white border border-fisterra-border rounded-lg p-2.5 text-fisterra-navy font-medium">
+                            <option value="cerro_colorado">Cerro Colorado</option>
+                            <option value="haab_kiin">Haab Kiin</option>
+                            <option value="san_simon">San Simón</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-fisterra-slateText font-semibold mb-1">Detalle del Mensaje</label>
+                    <textarea id="ticketMessage" rows="3" placeholder="Escribe la queja o sugerencia del trabajador..." class="w-full bg-white border border-fisterra-border rounded-lg p-2.5 text-fisterra-navy focus:outline-none focus:border-fisterra-cyan">Se solicita ampliar los puntos de hidratación en el frente norte de obra civil debido a las altas temperaturas.</textarea>
+                </div>
+            </div>
+            <div class="p-4 border-t border-fisterra-border bg-fisterra-mist flex justify-end gap-2.5">
+                <button onclick="closeNewTicketModal()" class="px-4 py-2 bg-white hover:bg-slate-100 text-fisterra-navy border border-fisterra-border rounded-lg text-xs font-semibold">Cancelar</button>
+                <button onclick="submitNewBuzonTicket()" class="px-4 py-2 bg-fisterra-cyan hover:bg-sky-700 text-white font-semibold rounded-lg text-xs">Registrar en Buzón</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING EXECUTIVE AI ASSISTANT BUTTON & CHAT DRAWER -->
+    <button onclick="toggleExecutiveAIChat()" id="floatingAiBtn" title="Asistente IA Directivo" class="fixed bottom-20 md:bottom-5 right-4 sm:right-5 w-12 h-12 rounded-full bg-fisterra-navy hover:bg-fisterra-navyLight text-white shadow-xl border border-slate-700 flex items-center justify-center z-40 transition-transform active:scale-95 hover:scale-105">
+        <i data-lucide="sparkles" class="w-5 h-5 text-fisterra-emerald"></i>
+    </button>
+
+    <div id="executiveAiPanel" class="hidden fixed bottom-36 md:bottom-20 right-3 left-3 sm:left-auto sm:right-5 sm:w-96 bg-white border border-fisterra-border rounded-2xl shadow-2xl z-40 flex flex-col overflow-hidden max-h-[68dvh] md:max-h-[75dvh]">
+        <div class="p-3.5 bg-fisterra-navy text-white flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-fisterra-emerald"></span>
+                <div>
+                    <h4 class="text-xs font-bold">IA Directiva // Centro de Mando</h4>
+                    <p class="text-[10px] text-slate-300">Análisis en tiempo real de proyectos y procesos</p>
+                </div>
+            </div>
+            <button onclick="toggleExecutiveAIChat()" class="p-1 text-slate-300 hover:text-white rounded">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <div id="aiChatMessages" class="p-3.5 overflow-y-auto space-y-3 text-xs bg-fisterra-mist flex-1 min-h-[230px] max-h-[340px]">
+            <div class="bg-white border border-fisterra-border p-3 rounded-xl text-fisterra-charcoal leading-relaxed shadow-sm">
+                <span class="text-[10px] font-bold text-fisterra-navy block mb-1">Copiloto Ejecutivo Fisterra:</span>
+                Hola. Tengo visibilidad en tiempo real de <strong>Cerro Colorado, Haab Kiin y San Simón</strong>, expedientes 360°, solicitudes de subcontratistas y el buzón de quejas. ¿Qué deseas consultar?
+            </div>
+        </div>
+
+        <!-- Quick Prompts -->
+        <div class="px-3 py-2 bg-white border-t border-slate-200 flex gap-1.5 overflow-x-auto">
+            <button onclick="askQuickExecutiveQuestion('¿Cuál es el estatus de riesgos >48h?')" class="px-2.5 py-1 bg-fisterra-mist hover:bg-slate-200 text-fisterra-navy border border-fisterra-border rounded-full text-[10px] font-semibold whitespace-nowrap">Riesgos >48h</button>
+            <button onclick="askQuickExecutiveQuestion('Resumen de quejas del buzón interno')" class="px-2.5 py-1 bg-fisterra-mist hover:bg-slate-200 text-fisterra-navy border border-fisterra-border rounded-full text-[10px] font-semibold whitespace-nowrap">Buzón Quejas</button>
+            <button onclick="askQuickExecutiveQuestion('Solicitudes pendientes de subcontratistas')" class="px-2.5 py-1 bg-fisterra-mist hover:bg-slate-200 text-fisterra-navy border border-fisterra-border rounded-full text-[10px] font-semibold whitespace-nowrap">Subcontratistas</button>
+        </div>
+
+        <form onsubmit="handleExecutiveAiSubmit(event)" class="p-2.5 bg-white border-t border-fisterra-border flex items-center gap-2">
+            <input type="text" id="aiChatInput" placeholder="Pregunta sobre métricas, obras o procesos..." class="flex-1 bg-fisterra-mist border border-fisterra-border rounded-lg px-3 py-2 text-xs text-fisterra-navy focus:outline-none focus:border-fisterra-cyan">
+            <button type="submit" class="p-2 bg-fisterra-navy hover:bg-fisterra-navyLight text-white rounded-lg flex-shrink-0">
+                <i data-lucide="send" class="w-3.5 h-3.5 text-fisterra-emerald"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- EXPEDIENTE 360 MODAL (MÓDULO B) -->
+    <div id="expedienteModal" class="fixed inset-0 bg-fisterra-navy/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-fisterra-border w-full max-w-3xl rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <!-- Modal Header -->
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-fisterra-navy text-white">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-lg bg-fisterra-emerald/20 text-fisterra-emerald flex items-center justify-center font-bold">
+                        <i data-lucide="user-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-base font-bold text-white" id="modalWorkerName">Nombre</h3>
+                            <span id="modalTypeBadge" class="text-[10px] px-2 py-0.5 rounded bg-fisterra-navyLight text-slate-200 border border-slate-700 font-semibold uppercase">Trabajador</span>
+                        </div>
+                        <p class="text-xs text-slate-300" id="modalWorkerProject">Proyecto</p>
+                    </div>
+                </div>
+                <button onclick="closeModal()" class="p-2 text-slate-300 hover:text-white rounded-lg hover:bg-fisterra-navyLight">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 overflow-y-auto space-y-5 text-xs bg-white">
+                <!-- 1. Datos Personales / Fiscales -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-fisterra-mist p-4 rounded-lg border border-fisterra-border">
+                    <div>
+                        <span class="text-slate-500 block text-[10px] uppercase font-semibold">CURP / RFC</span>
+                        <span class="text-fisterra-navy font-semibold tabular-nums" id="modalCurpRfc">-</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 block text-[10px] uppercase font-semibold">Teléfono WhatsApp</span>
+                        <span class="text-fisterra-navy font-semibold tabular-nums" id="modalPhone">-</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 block text-[10px] uppercase font-semibold">Oficio / Giro</span>
+                        <span class="text-fisterra-cyan font-semibold" id="modalTrade">-</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 block text-[10px] uppercase font-semibold">Estatus Actual</span>
+                        <span class="text-fisterra-emerald font-bold" id="modalStatus">-</span>
+                    </div>
+                </div>
+
+                <!-- 2. Documentos Subidos -->
+                <div class="space-y-2">
+                    <h4 class="font-semibold text-fisterra-navy flex items-center gap-2">
+                        <i data-lucide="file-check-2" class="w-4 h-4 text-fisterra-emerald"></i> Documentos Subidos (Visor & Descarga 1-Clic)
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="modalDocsGrid">
+                        <!-- Populated dynamically -->
+                    </div>
+                    <!-- Document Preview Box -->
+                    <div id="docPreviewBox" class="hidden bg-fisterra-mist border border-fisterra-cyan rounded-lg p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-fisterra-navy text-xs" id="docPreviewTitle">Vista Previa Documento</span>
+                            <button onclick="document.getElementById('docPreviewBox').classList.add('hidden')" class="text-slate-500 hover:text-fisterra-navy text-[11px] font-semibold">Cerrar Vista</button>
+                        </div>
+                        <div class="bg-white p-3 rounded border border-fisterra-border text-[11px] text-fisterra-charcoal leading-relaxed" id="docPreviewContent"></div>
+                    </div>
+                </div>
+
+                <!-- Two columns: WhatsApp AI Chat & Audit Timeline -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- 3. Historial de Interacción IA (Capa 1 WhatsApp) -->
+                    <div class="space-y-2">
+                        <h4 class="font-semibold text-fisterra-navy flex items-center gap-2">
+                            <i data-lucide="bot" class="w-4 h-4 text-fisterra-emerald"></i> Historial Interacción IA (Capa 1)
+                        </h4>
+                        <div class="bg-fisterra-mist p-3 rounded-lg border border-fisterra-border space-y-2.5 h-52 overflow-y-auto text-[11px]" id="modalChatHistory">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- 4. Timeline de Auditoría -->
+                    <div class="space-y-2">
+                        <h4 class="font-semibold text-fisterra-navy flex items-center gap-2">
+                            <i data-lucide="history" class="w-4 h-4 text-fisterra-cyan"></i> Timeline de Auditoría
+                        </h4>
+                        <div class="bg-fisterra-mist p-3 rounded-lg border border-fisterra-border space-y-2.5 h-52 overflow-y-auto text-[11px]" id="modalAuditTimeline">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 border-t border-fisterra-border bg-fisterra-mist flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-[11px] text-slate-600 font-medium">Dictamen:</span>
+                    <button onclick="changeWorkerStatus('Apto')" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-xs font-semibold">
+                        Marcar Apto
+                    </button>
+                    <button onclick="changeWorkerStatus('Rechazado')" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 rounded-lg text-xs font-semibold">
+                        Rechazar
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="closeModal()" class="px-4 py-2 bg-white hover:bg-slate-100 text-fisterra-navy border border-fisterra-border rounded-lg text-xs font-semibold">Cerrar</button>
+                    <button onclick="changeWorkerStatus('Contratado')" class="px-4 py-2 bg-fisterra-navy hover:bg-fisterra-navyLight text-white rounded-lg text-xs font-semibold flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-fisterra-emerald"></i> Cambiar a "Contratado"
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SOLICITAR PERSONAL MODAL (MÓDULO C: SUBCONTRATISTA) -->
+    <div id="requestModal" class="fixed inset-0 bg-fisterra-navy/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-fisterra-border w-full max-w-md rounded-xl shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-fisterra-navy text-white">
+                <h3 class="text-sm font-bold flex items-center gap-2">
+                    <i data-lucide="user-plus" class="w-4 h-4 text-fisterra-emerald"></i> Solicitar Personal a Fisterra Energy
+                </h3>
+                <button onclick="closeRequestModal()" class="p-1.5 text-slate-300 hover:text-white rounded-lg hover:bg-fisterra-navyLight">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-xs bg-white">
+                <div class="bg-sky-50 border border-sky-200 p-3 rounded-lg text-fisterra-navy text-[11px] leading-relaxed">
+                    Esta solicitud notificará automáticamente a <strong>Dr. Hilario Valenzuela / Amellaly Hernández</strong> y cambiará el estatus del personal asignado.
+                </div>
+                <div>
+                    <label class="block text-fisterra-slateText font-semibold mb-1">Subcontratista Solicitante</label>
+                    <input type="text" id="reqSubName" value="Empresa F1" readonly class="w-full bg-fisterra-mist border border-fisterra-border rounded-lg p-2.5 text-fisterra-navy font-semibold">
+                </div>
+                <div>
+                    <label class="block text-fisterra-slateText font-semibold mb-1">Subcontratista Solicitante</label>
+                    <input type="text" id="reqSubName" value="Constructora GMI S.A. de C.V." readonly class="w-full bg-fisterra-mist border border-fisterra-border rounded-lg p-2.5 text-fisterra-navy font-semibold">
+                </div>
+                <div>
+                    <label class="block text-fisterra-slateText font-semibold mb-1">Proyecto Fisterra</label>
+                    <select id="reqProject" class="w-full bg-white border border-fisterra-border rounded-lg p-2.5 text-fisterra-navy font-medium focus:outline-none focus:border-fisterra-cyan">
+                        <option value="Cerro Colorado (Sayula)">Cerro Colorado (Sayula de Alemán)</option>
+                        <option value="Haab Kiin (Yucatán)">Haab Kiin (Yucatán)</option>
+                        <option value="San Simón (San Quintín)">San Simón (San Quintín)</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-fisterra-slateText font-semibold mb-1">Oficio Requerido</label>
+                        <select id="reqTrade" class="w-full bg-white border border-fisterra-border rounded-lg p-2.5 text-fisterra-navy font-medium focus:outline-none focus:border-fisterra-cyan">
+                            <option value="Albañil">Albañil</option>
+                            <option value="Soldador">Soldador</option>
+                            <option value="Electricista">Electricista</option>
+                            <option value="Seguridad">Seguridad</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-fisterra-slateText font-semibold mb-1">Cantidad de Personal</label>
+                        <input type="number" id="reqQty" value="2" min="1" max="20" class="w-full bg-white border border-fisterra-border rounded-lg p-2.5 text-fisterra-navy tabular-nums focus:outline-none focus:border-fisterra-cyan">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-fisterra-slateText font-semibold mb-1">Fecha de Ingreso a Obra</label>
+                    <input type="date" id="reqDate" value="2026-11-24" class="w-full bg-white border border-fisterra-border rounded-lg p-2.5 text-fisterra-navy tabular-nums focus:outline-none focus:border-fisterra-cyan">
+                </div>
+            </div>
+            <div class="p-4 border-t border-fisterra-border bg-fisterra-mist flex justify-end gap-3">
+                <button onclick="closeRequestModal()" class="px-4 py-2 bg-white hover:bg-slate-100 text-fisterra-navy border border-fisterra-border rounded-lg text-xs font-semibold">Cancelar</button>
+                <button onclick="submitPersonnelRequest()" class="px-4 py-2 bg-fisterra-cyan hover:bg-sky-700 text-white font-semibold rounded-lg text-xs shadow-sm">Confirmar Solicitud</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-20 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 bg-fisterra-navy border border-slate-700 text-white px-4 py-3 rounded-xl shadow-xl flex items-center space-x-3 transform translate-y-28 opacity-0 transition-all duration-300 z-50">
+        <i data-lucide="check-circle" class="w-4 h-4 text-fisterra-emerald flex-shrink-0"></i>
+        <span id="toastMessage" class="text-xs font-medium">Operación exitosa</span>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // ==================== GLOBAL STATE & MOCK DATABASES ====================
+        let currentProject = 'todos';
+        let currentEntityFilter = 'todos';
+        let currentTimeScale = 'semana';
+        let currentRole = 'directivo';
+        let subAuthenticated = false;
+        let activeSubCompany = 'Empresa F1';
+        let selectedRecordId = null;
+
+        let statusChartInstance = null;
+        let tradesChartInstance = null;
+        let lineChartInstance = null;
+        let censoChartInstance = null;
+
+        const projectMetrics = {
+            todos: {
+                name: 'Todos los Proyectos (3 Plantas)',
+                trabajadores: 2610,
+                proveedores: 235,
+                aptos: 1944,
+                pendientes: 512,
+                contratados: 682,
+                rechazados: 109,
+                pending48h: 18,
+                threshold: 15,
+                semaforo: 'Riesgo Alto',
+                semaforoSub: 'Cerro Colorado >48h',
+                tradesLabels: ['Albañilería', 'Soldadura', 'Electricidad', 'Operador Maq.', 'Seguridad'],
+                tradesData: [980, 560, 420, 380, 505],
+                lineWeek: [320, 680, 1120, 1690, 2240, 2845],
+                lineDay: [45, 62, 58, 74, 89, 96]
+            },
+            cerro_colorado: {
+                name: 'Cerro Colorado (Sayula de Alemán)',
+                trabajadores: 1120,
+                proveedores: 98,
+                aptos: 810,
+                pendientes: 245,
+                contratados: 290,
+                rechazados: 48,
+                pending48h: 12,
+                threshold: 8,
+                semaforo: 'Riesgo Alto',
+                semaforoSub: '12 exp. >48h sin dictamen',
+                tradesLabels: ['Albañilería', 'Soldadura', 'Electricidad', 'Operador Maq.', 'Seguridad'],
+                tradesData: [440, 250, 180, 165, 183],
+                lineWeek: [140, 310, 520, 780, 1010, 1218],
+                lineDay: [22, 28, 25, 34, 41, 45]
+            },
+            haab_kiin: {
+                name: 'Haab Kiin (Yucatán)',
+                trabajadores: 840,
+                proveedores: 76,
+                aptos: 650,
+                pendientes: 142,
+                contratados: 230,
+                rechazados: 34,
+                pending48h: 4,
+                threshold: 8,
+                semaforo: 'Operación Óptima',
+                semaforoSub: 'SLA dentro de parámetro',
+                tradesLabels: ['Albañilería', 'Soldadura', 'Electricidad', 'Operador Maq.', 'Seguridad'],
+                tradesData: [310, 175, 140, 120, 171],
+                lineWeek: [105, 215, 350, 510, 710, 916],
+                lineDay: [14, 19, 18, 24, 29, 31]
+            },
+            san_simon: {
+                name: 'San Simón (San Quintín)',
+                trabajadores: 650,
+                proveedores: 61,
+                aptos: 484,
+                pendientes: 125,
+                contratados: 162,
+                rechazados: 27,
+                pending48h: 2,
+                threshold: 8,
+                semaforo: 'Operación Óptima',
+                semaforoSub: 'SLA dentro de parámetro',
+                tradesLabels: ['Albañilería', 'Soldadura', 'Electricidad', 'Operador Maq.', 'Seguridad'],
+                tradesData: [230, 135, 100, 95, 151],
+                lineWeek: [75, 155, 250, 400, 520, 711],
+                lineDay: [9, 15, 15, 16, 19, 20]
+            }
+        };
+
+        const censoMetricsByProject = {
+            todos: { total: 1420, q1Yes: 1051, q2Pos: 1221, q3Yes: 1122 },
+            cerro_colorado: { total: 620, q1Yes: 471, q2Pos: 546, q3Yes: 508 },
+            haab_kiin: { total: 460, q1Yes: 340, q2Pos: 396, q3Yes: 359 },
+            san_simon: { total: 340, q1Yes: 240, q2Pos: 279, q3Yes: 255 }
+        };
+
+        const censoRecentLogs = [
+            { folio: 'CS-1420', projectKey: 'cerro_colorado', locality: 'Sayula de Alemán • Centro', q1: 'Sí', q2: 'Positivo', q3: 'Sí', time: 'Hace 4 min' },
+            { folio: 'CS-1419', projectKey: 'haab_kiin', locality: 'Yucatán • Comisaría Norte', q1: 'Sí', q2: 'Positivo', q3: 'Sí', time: 'Hace 11 min' },
+            { folio: 'CS-1418', projectKey: 'san_simon', locality: 'San Quintín • Ejido Nuevo', q1: 'No', q2: 'Positivo', q3: 'Sí', time: 'Hace 19 min' },
+            { folio: 'CS-1417', projectKey: 'cerro_colorado', locality: 'Sayula de Alemán • Barrio Sur', q1: 'Sí', q2: 'Negativo', q3: 'No', time: 'Hace 27 min' }
+        ];
+
+        const recordsDatabase = [
+            {
+                id: 101,
+                type: 'Trabajador',
+                name: 'Juan Carlos Pérez Gómez',
+                projectKey: 'cerro_colorado',
+                project: 'Cerro Colorado (Sayula)',
+                trade: 'Albañil Oficial',
+                curpRfc: 'PEGJ890412HVZRR01',
+                phone: '+52 924 118 4420',
+                status: 'Apto',
+                hoursPending: 12,
+                docs: [
+                    { name: 'INE Vigente', code: 'INE-99281', detail: 'Identidad verificada en lista nominal INE.' },
+                    { name: 'CURP RENAPO', code: 'RENAPO-2026', detail: 'CURP certificada sin homonimia.' },
+                    { name: 'Constancia Fiscal SAT', code: 'CSF-SAT-01', detail: 'Régimen Sueldos y Salarios activo.' }
+                ],
+                chat: [
+                    { sender: 'bot', text: 'Bienvenido al reclutamiento Fisterra Energy. Por favor envía tu INE y CURP.' },
+                    { sender: 'user', text: 'Listo, adjunto foto de mi credencial y constancia.' },
+                    { sender: 'bot', text: '¡Gracias Juan Carlos! Tus documentos fueron validados por IA.' }
+                ],
+                audit: [
+                    { time: 'Hoy 10:15', action: 'Validación OCR y RENAPO completada (Apto)', user: 'Sistema IA Capa 1' },
+                    { time: 'Ayer 17:40', action: 'Registro recibido vía WhatsApp Bot', user: 'Bot Fisterra' }
+                ]
+            },
+            {
+                id: 102,
+                type: 'Trabajador',
+                name: 'Roberto Méndez Salazar',
+                projectKey: 'cerro_colorado',
+                project: 'Cerro Colorado (Sayula)',
+                trade: 'Soldador Industrial 6G',
+                curpRfc: 'MESR851103HVZDL04',
+                phone: '+52 924 109 7731',
+                status: 'Pendiente',
+                hoursPending: 54,
+                docs: [
+                    { name: 'INE Vigente', code: 'INE-44102', detail: 'Vigencia 2029 confirmada.' },
+                    { name: 'Certificado Soldadura', code: 'CERT-AWS-6G', detail: 'Pendiente validación manual de vigencia.' }
+                ],
+                chat: [
+                    { sender: 'bot', text: 'Hola Roberto, registramos tu interés como Soldador en Cerro Colorado.' },
+                    { sender: 'user', text: 'Adjunto mi certificado AWS 6G y mi INE.' }
+                ],
+                audit: [
+                    { time: 'Hace 54h', action: 'En cola de revisión técnica (>48h SLA)', user: 'Sistema PostgreSQL' }
+                ]
+            },
+            {
+                id: 103,
+                type: 'Proveedor',
+                name: 'Servicios Industriales del Istmo S.A. de C.V.',
+                projectKey: 'cerro_colorado',
+                project: 'Cerro Colorado (Sayula)',
+                trade: 'Renta Maquinaria Pesada',
+                curpRfc: 'SII180522K9A',
+                phone: '+52 921 214 8890',
+                status: 'Apto',
+                hoursPending: 6,
+                docs: [
+                    { name: 'Opinión 32-D SAT', code: 'SAT-32D-POS', detail: 'Opinión de cumplimiento POSITIVA vigente.' },
+                    { name: 'Acta Constitutiva', code: 'ACTA-8821', detail: 'Objeto social compatible con obra civil.' },
+                    { name: 'REPSE STPS', code: 'REPSE-44910', detail: 'Registro vigente ante STPS.' }
+                ],
+                chat: [
+                    { sender: 'bot', text: 'Portal Proveedores Fisterra: Sube tu Opinión 32-D y REPSE.' },
+                    { sender: 'user', text: 'Documentos fiscales cargados correctamente.' }
+                ],
+                audit: [
+                    { time: 'Hoy 09:05', action: 'Homologación fiscal SAT aprobada', user: 'Amellaly Hernández' }
+                ]
+            },
+            {
+                id: 104,
+                type: 'Trabajador',
+                name: 'Carlos Eduardo Canul Pech',
+                projectKey: 'haab_kiin',
+                project: 'Haab Kiin (Yucatán)',
+                trade: 'Electricista Media Tensión',
+                curpRfc: 'CAPC920819HYCNL09',
+                phone: '+52 999 312 6540',
+                status: 'Apto',
+                hoursPending: 8,
+                docs: [
+                    { name: 'INE Vigente', code: 'INE-77310', detail: 'Identidad verificada.' },
+                    { name: 'DC-3 Riesgo Eléctrico', code: 'STPS-DC3-99', detail: 'Constancia de habilidades laborales válida.' }
+                ],
+                chat: [
+                    { sender: 'bot', text: 'Bienvenido a Planta Fotovoltaica Haab Kiin.' },
+                    { sender: 'user', text: 'Envío mi DC-3 eléctrico y CURP.' }
+                ],
+                audit: [
+                    { time: 'Ayer 16:20', action: 'Dictaminado como Apto para contratación', user: 'Amellaly Hernández' }
+                ]
+            },
+            {
+                id: 105,
+                type: 'Trabajador',
+                name: 'Luis Fernando Villalobos Ruiz',
+                projectKey: 'san_simon',
+                project: 'San Simón (San Quintín)',
+                trade: 'Seguridad Industrial HSE',
+                curpRfc: 'VIRL900214HBCLL02',
+                phone: '+52 616 104 9912',
+                status: 'Contratado',
+                hoursPending: 0,
+                docs: [
+                    { name: 'INE Vigente', code: 'INE-33190', detail: 'Verificada.' },
+                    { name: 'Certificación HSE', code: 'HSE-2026-OK', detail: 'Aprobada por Seguridad Fisterra.' }
+                ],
+                chat: [
+                    { sender: 'bot', text: 'Tu perfil HSE en San Simón ha sido aprobado.' }
+                ],
+                audit: [
+                    { time: '15 Nov 12:30', action: 'Estatus actualizado a "Contratado"', user: 'Dr. Hilario Valenzuela' }
+                ]
+            }
+        ];
+
+        const subRequests = [
+            {
+                id: 'SOL-401',
+                subCompany: 'Empresa F1',
+                project: 'Cerro Colorado (Sayula)',
+                trade: 'Albañil',
+                qty: 3,
+                date: '2026-12-01',
+                workersNames: 'Juan Carlos Pérez Gómez (+2 en reserva)',
+                status: 'Pendiente Aprobación Fisterra'
+            }
+        ];
+
+        const notifications = [
+            {
+                id: 1,
+                title: 'Solicitud Personal (SOL-401): Empresa F1',
+                desc: 'Solicita 3 Albañiles en Cerro Colorado. Requiere aprobación de Hilario/Amellaly.',
+                time: 'Hace 18 min',
+                unread: true,
+                reqId: 'SOL-401'
+            },
+            {
+                id: 2,
+                title: 'Alerta SLA > 48h: Cerro Colorado',
+                desc: '12 expedientes superan las 48 horas sin validación SAT/RENAPO.',
+                time: 'Hace 1 hora',
+                unread: true,
+                reqId: null
+            }
+        ];
+
+        const buzonTickets = [
+            {
+                id: 'BZ-204',
+                mode: 'Identificado',
+                workerRef: 'TRAB-101 // Juan Carlos Pérez Gómez',
+                type: 'Sugerencia',
+                projectKey: 'cerro_colorado',
+                projectName: 'Cerro Colorado (Sayula)',
+                date: 'Hoy 08:45',
+                status: 'Pendiente',
+                message: 'Sugerimos adelantar 15 minutos la salida del transporte de personal en el punto de Sayula Centro para evitar tráfico.'
+            },
+            {
+                id: 'BZ-203',
+                mode: 'Anónimo',
+                workerRef: 'Anónimo (Identidad Protegida SHA-256)',
+                type: 'Queja',
+                projectKey: 'cerro_colorado',
+                projectName: 'Cerro Colorado (Sayula)',
+                date: 'Ayer 17:10',
+                status: 'Pendiente',
+                message: 'Faltan reposiciones de guantes dieléctricos y lentes de seguridad en el almacén del sector norte.'
+            },
+            {
+                id: 'BZ-202',
+                mode: 'Anónimo',
+                workerRef: 'Anónimo (Identidad Protegida SHA-256)',
+                type: 'Queja',
+                projectKey: 'haab_kiin',
+                projectName: 'Haab Kiin (Yucatán)',
+                date: '22 Nov 14:20',
+                status: 'Pendiente',
+                message: 'La señalética de rutas de evacuación en la zona de subestación requiere mayor visibilidad nocturna.'
+            },
+            {
+                id: 'BZ-201',
+                mode: 'Identificado',
+                workerRef: 'TRAB-105 // Luis Fernando Villalobos',
+                type: 'Sugerencia',
+                projectKey: 'san_simon',
+                projectName: 'San Simón (San Quintín)',
+                date: '20 Nov 11:00',
+                status: 'Resuelto',
+                message: 'Instalación de toldos adicionales en el área de comedor de cuadrillas.'
+            }
+        ];
+
+        // ==================== DEMO LOGIN & SESSION CONTROL ====================
+        function loginAsDemoUser(role) {
+            const overlay = document.getElementById('demoLoginOverlay');
+            if (overlay) overlay.classList.add('hidden');
+            if (role === 'subcontratista') {
+                subAuthenticated = true;
+                activeSubCompany = 'Empresa F1';
+            }
+            switchRole(role);
+            if (role !== 'subcontratista') {
+                switchTab('dashboard');
+            }
+        }
+
+        function logoutSession() {
+            subAuthenticated = false;
+            const overlay = document.getElementById('demoLoginOverlay');
+            if (overlay) overlay.classList.remove('hidden');
+            const aiPanel = document.getElementById('executiveAiPanel');
+            if (aiPanel) aiPanel.classList.add('hidden');
+            const notifPanel = document.getElementById('notificationsPanel');
+            if (notifPanel) notifPanel.classList.add('hidden');
+            lucide.createIcons();
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('mainSidebar');
+            if (!sidebar) return;
+            sidebar.classList.toggle('sidebar-collapsed');
+        }
+
+        // ==================== MODULE A: DASHBOARD LOGIC ====================
+        function setEntityFilter(filter) {
+            currentEntityFilter = filter;
+            ['todos', 'trabajador', 'proveedor'].forEach(f => {
+                const btn = document.getElementById(`btn-ent-${f}`);
+                if (!btn) return;
+                if (f === filter) {
+                    btn.className = "flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 rounded-md bg-fisterra-navy text-white font-semibold transition-all";
+                } else {
+                    btn.className = "flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 rounded-md text-fisterra-slateText hover:text-fisterra-navy font-semibold transition-all";
+                }
+            });
+            updateDashboardUI();
+        }
+
+        function toggleTimeScale(scale) {
+            currentTimeScale = scale;
+            const btnW = document.getElementById('btn-time-semana');
+            const btnD = document.getElementById('btn-time-dia');
+            if (scale === 'semana') {
+                btnW.className = "px-2.5 py-0.5 rounded bg-fisterra-navy text-white font-semibold";
+                btnD.className = "px-2.5 py-0.5 rounded text-slate-600 hover:text-fisterra-navy font-semibold";
+            } else {
+                btnD.className = "px-2.5 py-0.5 rounded bg-fisterra-navy text-white font-semibold";
+                btnW.className = "px-2.5 py-0.5 rounded text-slate-600 hover:text-fisterra-navy font-semibold";
+            }
+            updateDashboardUI();
+        }
+
+        function updateDashboardModuleInsights() {
+            const openBuzon = buzonTickets.filter(t => t.status !== 'Resuelto').length;
+            const pendingSubs = subRequests.filter(s => s.status !== 'Aprobado por Fisterra').length;
+            const cData = censoMetricsByProject[currentProject];
+            const posPct = Math.round((cData.q2Pos / Math.max(cData.total, 1)) * 100);
+            const workPct = Math.round((cData.q3Yes / Math.max(cData.total, 1)) * 100);
+
+            const modC = document.getElementById('insightModCVal');
+            const modD = document.getElementById('insightModDVal');
+            const modE = document.getElementById('insightModEVal');
+            const modEDesc = document.getElementById('insightModEDesc');
+
+            if (modC) modC.innerText = `${pendingSubs} Solicitud${pendingSubs === 1 ? '' : 'es'} Pendiente${pendingSubs === 1 ? '' : 's'}`;
+            if (modD) modD.innerText = `${openBuzon} Reportes Abiertos`;
+            if (modE) modE.innerText = `${posPct}% Impacto Positivo`;
+            if (modEDesc) modEDesc.innerText = `${workPct}% de ${cData.total.toLocaleString()} hogares desean trabajar en la planta.`;
+        }
+
+        function updateDashboardUI() {
+            const p = projectMetrics[currentProject];
+            document.getElementById('currentProjectBadge').innerText = p.name;
+
+            let factor = 1;
+            if (currentEntityFilter === 'trabajador') factor = p.trabajadores / (p.trabajadores + p.proveedores);
+            if (currentEntityFilter === 'proveedor') factor = p.proveedores / (p.trabajadores + p.proveedores);
+
+            const totalReg = currentEntityFilter === 'todos'
+                ? (p.trabajadores + p.proveedores)
+                : (currentEntityFilter === 'trabajador' ? p.trabajadores : p.proveedores);
+
+            const aptos = Math.round(p.aptos * factor);
+            const pendientes = Math.round(p.pendientes * factor);
+            const contratados = Math.round(p.contratados * factor);
+            const rechazados = Math.round(p.rechazados * factor);
+
+            document.getElementById('kpiTotalRegistrados').innerText = totalReg.toLocaleString();
+            document.getElementById('kpiSubBreakdown').innerText = `(${p.trabajadores.toLocaleString()} Trab / ${p.proveedores.toLocaleString()} Prov)`;
+
+            const aptoPct = Math.round((aptos / Math.max(totalReg, 1)) * 100);
+            const contPct = Math.round((contratados / Math.max(totalReg, 1)) * 100);
+            document.getElementById('kpiConversionFunnel').innerText = `100% ➔ ${aptoPct}% ➔ ${contPct}%`;
+            document.getElementById('kpiConversionDetail').innerText = `${aptos.toLocaleString()} Aptos • ${contratados.toLocaleString()} Cont.`;
+
+            document.getElementById('kpiPendientes48').innerText = p.pending48h;
+            const isHighRisk = p.pending48h > p.threshold;
+            const alertBanner = document.getElementById('riskAlertBanner');
+            const semText = document.getElementById('kpiSemaforoText');
+            const semSub = document.getElementById('kpiSemaforoSub');
+
+            if (isHighRisk) {
+                alertBanner.classList.remove('hidden');
+                document.getElementById('riskAlertTitle').innerText = `Alerta de Semáforo de Riesgo: ${p.name}`;
+                document.getElementById('riskAlertDesc').innerText = `Se detectan ${p.pending48h} solicitudes pendientes por más de 48 horas (límite: ${p.threshold}).`;
+                semText.className = "text-sm sm:text-lg font-bold text-rose-700 mt-2.5 flex items-center gap-1.5 leading-tight";
+                semText.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-rose-600 flex-shrink-0"></span> <span>Riesgo Alto</span>`;
+            } else {
+                alertBanner.classList.add('hidden');
+                semText.className = "text-sm sm:text-lg font-bold text-fisterra-emerald mt-2.5 flex items-center gap-1.5 leading-tight";
+                semText.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-fisterra-emerald flex-shrink-0"></span> <span>Óptimo</span>`;
+            }
+            semSub.innerText = p.semaforoSub;
+
+            // Update Donut Chart & Legend
+            if (statusChartInstance) {
+                statusChartInstance.data.datasets[0].data = [aptos, pendientes, contratados, rechazados];
+                statusChartInstance.update();
+            }
+            const legend = document.getElementById('donutLegend');
+            if (legend) {
+                legend.innerHTML = `
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#00A878]"></span> Aptos: <strong>${aptos.toLocaleString()}</strong></div>
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#D97706]"></span> Pendientes: <strong>${pendientes.toLocaleString()}</strong></div>
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#0A192F]"></span> Contratados: <strong>${contratados.toLocaleString()}</strong></div>
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#DC2626]"></span> Rechazados: <strong>${rechazados.toLocaleString()}</strong></div>
+                `;
+            }
+
+            // Update Bar Chart
+            if (tradesChartInstance) {
+                if (currentEntityFilter === 'proveedor') {
+                    tradesChartInstance.data.labels = ['Obra Civil', 'Maquinaria', 'Eléctrico', 'Transporte', 'Seguridad'];
+                    tradesChartInstance.data.datasets[0].data = p.tradesData.map(v => Math.max(8, Math.round(v * 0.12)));
+                } else {
+                    tradesChartInstance.data.labels = p.tradesLabels;
+                    tradesChartInstance.data.datasets[0].data = p.tradesData;
+                }
+                tradesChartInstance.update();
+            }
+
+            // Update Line Chart
+            if (lineChartInstance) {
+                if (currentTimeScale === 'semana') {
+                    lineChartInstance.data.labels = ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6'];
+                    lineChartInstance.data.datasets[0].data = p.lineWeek.map(v => Math.round(v * factor));
+                } else {
+                    lineChartInstance.data.labels = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+                    lineChartInstance.data.datasets[0].data = p.lineDay.map(v => Math.max(1, Math.round(v * factor)));
+                }
+                lineChartInstance.update();
+            }
+
+            updateDashboardModuleInsights();
+        }
+
+        // ==================== NAVIGATION & ROLE SWITCHING ====================
+        function switchProject(projectKey) {
+            currentProject = projectKey;
+            const dSel = document.getElementById('globalProjectSelect');
+            const mSel = document.getElementById('mobileProjectSelect');
+            if (dSel) dSel.value = projectKey;
+            if (mSel) mSel.value = projectKey;
+
+            updateDashboardUI();
+            filterExpedientes();
+            renderTalentPool();
+            renderBuzonTickets();
+            renderCensoModule();
+        }
+
+        function switchTab(tabName) {
+            ['dashboard', 'expediente', 'subcontratistas', 'buzon', 'censo'].forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                if (sec) sec.classList.add('hidden');
+
+                const dBtn = document.getElementById(`nav-${t}`);
+                if (dBtn) {
+                    dBtn.className = "nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-xs font-medium text-fisterra-slateText hover:bg-slate-200/70 hover:text-fisterra-navy transition-all";
+                }
+
+                const mBtn = document.getElementById(`mob-nav-${t}`);
+                if (mBtn) {
+                    mBtn.className = "mob-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-fisterra-slateText hover:bg-fisterra-mist transition-colors";
+                }
+            });
+
+            const activeSec = document.getElementById(`tab-${tabName}`);
+            if (activeSec) activeSec.classList.remove('hidden');
+
+            const activeD = document.getElementById(`nav-${tabName}`);
+            if (activeD) {
+                activeD.className = "nav-btn w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-xs font-semibold transition-all bg-fisterra-navy text-white shadow-sm";
+            }
+
+            const activeM = document.getElementById(`mob-nav-${tabName}`);
+            if (activeM) {
+                activeM.className = "mob-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-lg bg-fisterra-navy text-white transition-colors";
+            }
+
+            if (tabName === 'subcontratistas') {
+                checkSubcontractorAccess();
+            }
+            lucide.createIcons();
+        }
+
+        function switchRole(role) {
+            currentRole = role;
+            const avatar = document.getElementById('userAvatar');
+            const avatarMob = document.getElementById('userAvatarMobile');
+            const nameLbl = document.getElementById('userNameLabel');
+            const roleLbl = document.getElementById('userRoleLabel');
+            const mobPill = document.getElementById('mobileUserPill');
+
+            if (role === 'directivo') {
+                if (avatar) avatar.innerText = 'HV';
+                if (avatarMob) avatarMob.innerText = 'HV';
+                if (nameLbl) nameLbl.innerText = 'Dr. Hilario Valenzuela';
+                if (roleLbl) roleLbl.innerText = 'Directivo Fisterra';
+                if (mobPill) mobPill.innerText = 'Dr. Hilario V.';
+                showToast('Sesión iniciada: Dr. Hilario Valenzuela (Directivo)');
+            } else if (role === 'operador') {
+                if (avatar) avatar.innerText = 'AH';
+                if (avatarMob) avatarMob.innerText = 'AH';
+                if (nameLbl) nameLbl.innerText = 'Amellaly Hernández';
+                if (roleLbl) roleLbl.innerText = 'Operador • Validaciones & Campo';
+                if (mobPill) mobPill.innerText = 'Amellaly H.';
+                showToast('Sesión iniciada: Amellaly Hernández (Operador)');
+            } else {
+                if (avatar) avatar.innerText = 'F1';
+                if (avatarMob) avatarMob.innerText = 'F1';
+                if (nameLbl) nameLbl.innerText = activeSubCompany;
+                if (roleLbl) roleLbl.innerText = 'Subcontratista ("La Joya")';
+                if (mobPill) mobPill.innerText = activeSubCompany;
+                switchTab('subcontratistas');
+                showToast(`Sesión iniciada: ${activeSubCompany} (Candado La Joya)`);
+            }
+            renderSubRequests();
+        }
+
+        function toggleMobileSearchBar() {
+            const drawer = document.getElementById('mobileSearchDrawer');
+            if (!drawer) return;
+            drawer.classList.toggle('hidden');
+            if (!drawer.classList.contains('hidden')) {
+                document.getElementById('mobileTopSearchInput').focus();
+            }
+        }
+
+        function handleTopSearch(val) {
+            const expInput = document.getElementById('searchInput');
+            if (expInput) expInput.value = val;
+            if (val.trim().length > 0) {
+                switchTab('expediente');
+            }
+            filterExpedientes();
+        }
+
+        // ==================== MODULE B: EXPEDIENTE 360 LOGIC ====================
+        function filterExpedientes() {
+            renderExpedienteTable();
+        }
+
+        function getStatusBadgeClass(status) {
+            if (status === 'Apto') return 'bg-emerald-50 text-emerald-800 border-emerald-300';
+            if (status === 'Contratado') return 'bg-sky-50 text-sky-800 border-sky-300';
+            if (status === 'Rechazado') return 'bg-rose-50 text-rose-800 border-rose-300';
+            if (status.startsWith('En proceso')) return 'bg-indigo-50 text-indigo-800 border-indigo-300';
+            return 'bg-amber-50 text-amber-800 border-amber-300';
+        }
+
+        function renderExpedienteTable() {
+            const query = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+            const statusFilter = document.getElementById('expStatusFilter')?.value || 'todos';
+            const tbody = document.getElementById('expedienteTableBody');
+            const mobileContainer = document.getElementById('expedienteMobileCards');
+            if (!tbody || !mobileContainer) return;
+
+            const filtered = recordsDatabase.filter(r => {
+                const matchProj = currentProject === 'todos' || r.projectKey === currentProject;
+                const matchStatus = statusFilter === 'todos' || r.status.toLowerCase().includes(statusFilter.toLowerCase());
+                const matchQuery = !query ||
+                    r.name.toLowerCase().includes(query) ||
+                    r.curpRfc.toLowerCase().includes(query) ||
+                    r.phone.toLowerCase().includes(query) ||
+                    r.trade.toLowerCase().includes(query);
+                return matchProj && matchStatus && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-500">No se encontraron expedientes con los filtros actuales.</td></tr>`;
+                mobileContainer.innerHTML = `<div class="bg-fisterra-mist border border-fisterra-border p-4 rounded-xl text-center text-xs text-slate-500">No se encontraron expedientes.</div>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(r => `
+                <tr class="hover:bg-fisterra-mist/70 transition-colors">
+                    <td class="p-4">
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${r.type === 'Proveedor' ? 'bg-sky-100 text-fisterra-cyan' : 'bg-slate-200 text-fisterra-navy'}">${r.type}</span>
+                        <p class="font-bold text-fisterra-navy mt-1">${r.name}</p>
+                    </td>
+                    <td class="p-4 font-medium text-fisterra-slateText">${r.project}</td>
+                    <td class="p-4 font-semibold text-fisterra-cyan">${r.trade}</td>
+                    <td class="p-4 tabular-nums">
+                        <p class="font-semibold text-fisterra-navy">${r.curpRfc}</p>
+                        <p class="text-[11px] text-slate-500">${r.phone}</p>
+                    </td>
+                    <td class="p-4">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${getStatusBadgeClass(r.status)}">${r.status}</span>
+                        ${r.status === 'Pendiente' && r.hoursPending > 48 ? `<span class="block text-[10px] text-rose-700 font-bold mt-1">⚠ ${r.hoursPending}h (>48h)</span>` : ''}
+                    </td>
+                    <td class="p-4 text-right">
+                        <button onclick="openExpedienteModal(${r.id})" class="px-3.5 py-1.5 bg-fisterra-navy hover:bg-fisterra-navyLight text-white text-xs font-semibold rounded-lg transition-colors">
+                            Abrir Ficha 360°
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            mobileContainer.innerHTML = filtered.map(r => `
+                <div class="bg-white border border-fisterra-border p-3.5 rounded-xl shadow-sm space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${r.type === 'Proveedor' ? 'bg-sky-100 text-fisterra-cyan' : 'bg-slate-200 text-fisterra-navy'}">${r.type}</span>
+                            <h4 class="font-bold text-sm text-fisterra-navy mt-1">${r.name}</h4>
+                            <p class="text-[11px] text-slate-500">${r.project} • <span class="text-fisterra-cyan font-semibold">${r.trade}</span></p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap ${getStatusBadgeClass(r.status)}">${r.status}</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px] tabular-nums">
+                        <span class="text-slate-600 font-medium">${r.curpRfc}</span>
+                        <button onclick="openExpedienteModal(${r.id})" class="px-3 py-1.5 bg-fisterra-navy text-white font-semibold rounded-lg text-[11px]">
+                            Ficha 360°
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openExpedienteModal(id) {
+            const rec = recordsDatabase.find(r => r.id === id);
+            if (!rec) return;
+            selectedRecordId = id;
+
+            document.getElementById('modalWorkerName').innerText = rec.name;
+            document.getElementById('modalTypeBadge').innerText = rec.type;
+            document.getElementById('modalWorkerProject').innerText = rec.project;
+            document.getElementById('modalCurpRfc').innerText = rec.curpRfc;
+            document.getElementById('modalPhone').innerText = rec.phone;
+            document.getElementById('modalTrade').innerText = rec.trade;
+            document.getElementById('modalStatus').innerText = rec.status;
+            document.getElementById('docPreviewBox').classList.add('hidden');
+
+            document.getElementById('modalDocsGrid').innerHTML = rec.docs.map((d, idx) => `
+                <div class="bg-fisterra-mist border border-fisterra-border p-3 rounded-lg flex flex-col justify-between gap-2">
+                    <div>
+                        <p class="font-bold text-fisterra-navy text-xs">${d.name}</p>
+                        <p class="text-[10px] text-slate-500 tabular-nums">${d.code}</p>
+                    </div>
+                    <button onclick="previewRecordDoc(${idx})" class="w-full py-1.5 bg-white hover:bg-slate-100 border border-fisterra-border text-fisterra-cyan font-semibold rounded text-[11px]">
+                        Ver / Descargar
+                    </button>
+                </div>
+            `).join('');
+
+            document.getElementById('modalChatHistory').innerHTML = rec.chat.map(m => `
+                <div class="p-2.5 rounded-lg ${m.sender === 'bot' ? 'bg-white border border-slate-200 text-fisterra-charcoal' : 'bg-fisterra-navy text-white ml-4'}">
+                    <span class="block text-[9px] font-bold uppercase mb-0.5 ${m.sender === 'bot' ? 'text-fisterra-emerald' : 'text-sky-300'}">${m.sender === 'bot' ? 'Bot WhatsApp IA (Capa 1)' : 'Usuario'}</span>
+                    ${m.text}
+                </div>
+            `).join('');
+
+            document.getElementById('modalAuditTimeline').innerHTML = rec.audit.map(a => `
+                <div class="border-l-2 border-fisterra-cyan pl-2.5 py-0.5">
+                    <p class="font-semibold text-fisterra-navy">${a.action}</p>
+                    <p class="text-[10px] text-slate-500">${a.time} • Por: <strong>${a.user}</strong></p>
+                </div>
+            `).join('');
+
+            document.getElementById('expedienteModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function previewRecordDoc(docIdx) {
+            const rec = recordsDatabase.find(r => r.id === selectedRecordId);
+            if (!rec || !rec.docs[docIdx]) return;
+            const doc = rec.docs[docIdx];
+            document.getElementById('docPreviewTitle').innerText = `${doc.name} (${doc.code}) — Validado`;
+            document.getElementById('docPreviewContent').innerText = `${doc.detail} | Titular: ${rec.name} (${rec.curpRfc}) | Hash Integridad SHA-256 Verificado.`;
+            document.getElementById('docPreviewBox').classList.remove('hidden');
+            showToast(`Documento "${doc.name}" visualizado`);
+        }
+
+        function changeWorkerStatus(newStatus) {
+            const rec = recordsDatabase.find(r => r.id === selectedRecordId);
+            if (!rec) return;
+            const actor = currentRole === 'directivo' ? 'Dr. Hilario Valenzuela' : (currentRole === 'operador' ? 'Amellaly Hernández' : activeSubCompany);
+            rec.status = newStatus;
+            rec.audit.unshift({
+                time: 'Justo ahora',
+                action: `Estatus cambiado a "${newStatus}"`,
+                user: actor
+            });
+            openExpedienteModal(rec.id);
+            renderExpedienteTable();
+            renderTalentPool();
+            showToast(`Expediente actualizado a "${newStatus}" por ${actor}`);
+        }
+
+        function closeModal() {
+            document.getElementById('expedienteModal').classList.add('hidden');
+        }
+
+        // ==================== MODULE C: SUBCONTRATISTAS ("LA JOYA") ====================
+        function checkSubcontractorAccess() {
+            const gate = document.getElementById('subcontractorLoginGate');
+            const ws = document.getElementById('subcontractorWorkspace');
+            const logoutBtn = document.getElementById('btnLogoutSub');
+            const label = document.getElementById('activeSubCompanyLabel');
+
+            if (currentRole === 'subcontratista' && !subAuthenticated) {
+                gate.classList.remove('hidden');
+                ws.classList.add('hidden');
+            } else {
+                gate.classList.add('hidden');
+                ws.classList.remove('hidden');
+                if (currentRole === 'subcontratista') {
+                    logoutBtn.classList.remove('hidden');
+                    label.innerText = `Sesión Exclusiva: ${activeSubCompany}`;
+                } else {
+                    logoutBtn.classList.add('hidden');
+                    label.innerText = 'Vista Supervisión Directivo / Operador Fisterra';
+                }
+                renderTalentPool();
+                renderSubRequests();
+            }
+        }
+
+        function authenticateSubcontractor() {
+            const comp = document.getElementById('loginSubCompany').value;
+            activeSubCompany = comp;
+            subAuthenticated = true;
+            document.getElementById('reqSubName').value = comp;
+            checkSubcontractorAccess();
+            showToast(`Acceso autorizado para ${comp}`);
+        }
+
+        function logoutSubcontractor() {
+            subAuthenticated = false;
+            checkSubcontractorAccess();
+        }
+
+        function renderTalentPool() {
+            const tradeFilter = document.getElementById('subTradeFilter')?.value || 'todos';
+            const grid = document.getElementById('talentPoolGrid');
+            if (!grid) return;
+
+            const aptos = recordsDatabase.filter(r => {
+                const isWorkerApto = r.type === 'Trabajador' && r.status === 'Apto';
+                const matchProj = currentProject === 'todos' || r.projectKey === currentProject;
+                const matchTrade = tradeFilter === 'todos' || r.trade.toLowerCase().includes(tradeFilter.toLowerCase());
+                return isWorkerApto && matchProj && matchTrade;
+            });
+
+            document.getElementById('aptoCountLabel').innerText = `Mostrando ${aptos.length} candidato(s) en estatus "Apto"`;
+
+            if (aptos.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-fisterra-mist border border-fisterra-border p-6 rounded-xl text-center text-xs text-slate-500">No hay candidatos "Apto" disponibles con ese filtro en este momento.</div>`;
+                return;
+            }
+
+            grid.innerHTML = aptos.map(w => {
+                const maskedName = w.name.split(' ').map((part, i) => i === 0 ? part : part[0] + '***').join(' ');
+                const maskedCurp = w.curpRfc.slice(0, 4) + '**********' + w.curpRfc.slice(-2);
+                return `
+                    <div class="bg-white border border-fisterra-border p-4 rounded-xl shadow-sm flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full">APTO VERIFICADO</span>
+                                <span class="text-[10px] text-slate-400 font-semibold">PII Protegido</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-fisterra-navy mt-2">${maskedName}</h4>
+                            <p class="text-xs font-semibold text-fisterra-cyan">${w.trade}</p>
+                            <p class="text-[11px] text-slate-500 mt-1">${w.project}</p>
+                            <p class="text-[10px] text-slate-400 tabular-nums mt-1">CURP Enmascarada: ${maskedCurp}</p>
+                        </div>
+                        <button onclick="openRequestModal('${w.trade}')" class="w-full py-2 bg-fisterra-mist hover:bg-fisterra-navy hover:text-white text-fisterra-navy border border-fisterra-border rounded-lg text-xs font-semibold transition-colors">
+                            Solicitar este Perfil
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openRequestModal(preselectedTrade) {
+            if (preselectedTrade) {
+                const sel = document.getElementById('reqTrade');
+                for (let opt of sel.options) {
+                    if (preselectedTrade.toLowerCase().includes(opt.value.toLowerCase())) {
+                        sel.value = opt.value;
+                        break;
+                    }
+                }
+            }
+            document.getElementById('reqSubName').value = activeSubCompany || 'Empresa F1';
+            document.getElementById('requestModal').classList.remove('hidden');
+        }
+
+        function closeRequestModal() {
+            document.getElementById('requestModal').classList.add('hidden');
+        }
+
+        function submitPersonnelRequest() {
+            const subName = document.getElementById('reqSubName').value;
+            const proj = document.getElementById('reqProject').value;
+            const trade = document.getElementById('reqTrade').value;
+            const qty = parseInt(document.getElementById('reqQty').value || '1', 10);
+            const date = document.getElementById('reqDate').value;
+
+            const matchingWorkers = recordsDatabase.filter(r => r.type === 'Trabajador' && r.status === 'Apto' && r.trade.toLowerCase().includes(trade.toLowerCase())).slice(0, qty);
+            matchingWorkers.forEach(w => {
+                w.status = `En proceso de contratación por ${subName}`;
+                w.audit.unshift({
+                    time: 'Justo ahora',
+                    action: `Solicitado por subcontratista ${subName} (Ingreso: ${date})`,
+                    user: subName
+                });
+            });
+
+            const folio = `SOL-${401 + subRequests.length}`;
+            const assignedLabel = matchingWorkers.length > 0 ? matchingWorkers.map(w => w.name).join(', ') : `${qty} candidato(s) ${trade}`;
+
+            subRequests.unshift({
+                id: folio,
+                subCompany: subName,
+                project: proj,
+                trade: trade,
+                qty: qty,
+                date: date,
+                workersNames: assignedLabel,
+                status: 'Pendiente Aprobación Fisterra'
+            });
+
+            notifications.unshift({
+                id: Date.now(),
+                title: `Nueva Solicitud (${folio}): ${subName}`,
+                desc: `Solicita ${qty} ${trade}(s) en ${proj} para el ${date}.`,
+                time: 'Justo ahora',
+                unread: true,
+                reqId: folio
+            });
+
+            closeRequestModal();
+            renderTalentPool();
+            renderSubRequests();
+            renderExpedienteTable();
+            renderNotifications();
+            updateDashboardModuleInsights();
+            showToast(`Solicitud ${folio} enviada a Dr. Hilario / Amellaly`);
+        }
+
+        function approveSubRequest(folio) {
+            const req = subRequests.find(r => r.id === folio);
+            if (!req) return;
+            req.status = 'Aprobado por Fisterra';
+            renderSubRequests();
+            updateDashboardModuleInsights();
+            showToast(`Solicitud ${folio} aprobada por Dirección Fisterra`);
+        }
+
+        function renderSubRequests() {
+            const tbody = document.getElementById('subRequestsTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = subRequests.map(r => `
+                <tr>
+                    <td class="p-3 font-bold text-fisterra-navy tabular-nums">${r.id}</td>
+                    <td class="p-3 font-semibold">${r.subCompany}</td>
+                    <td class="p-3">${r.project} • <span class="text-fisterra-cyan font-semibold">${r.trade}</span></td>
+                    <td class="p-3 tabular-nums">${r.qty} pers. • ${r.date}</td>
+                    <td class="p-3 text-[11px] text-slate-600">${r.workersNames}</td>
+                    <td class="p-3">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${r.status === 'Aprobado por Fisterra' ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-amber-50 text-amber-800 border-amber-300'}">
+                            ${r.status}
+                        </span>
+                    </td>
+                    <td class="p-3 text-right">
+                        ${r.status !== 'Aprobado por Fisterra' && currentRole !== 'subcontratista'
+                            ? `<button onclick="approveSubRequest('${r.id}')" class="px-3 py-1 bg-fisterra-emerald hover:bg-emerald-700 text-white font-semibold rounded text-[11px]">Aprobar</button>`
+                            : `<span class="text-[11px] text-slate-400 font-medium">${r.status === 'Aprobado por Fisterra' ? 'Autorizado' : 'En revisión'}</span>`
+                        }
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ==================== NOTIFICATIONS PANEL ====================
+        function toggleNotificationsPanel() {
+            const panel = document.getElementById('notificationsPanel');
+            if (!panel) return;
+            panel.classList.toggle('hidden');
+            renderNotifications();
+        }
+
+        function renderNotifications() {
+            const list = document.getElementById('notificationsList');
+            const badgeD = document.getElementById('notifBadgeCount');
+            const badgeM = document.getElementById('notifBadgeCountMobile');
+            const unreadCount = notifications.filter(n => n.unread).length;
+
+            if (badgeD) badgeD.innerText = unreadCount;
+            if (badgeM) badgeM.innerText = unreadCount;
+            if (!list) return;
+
+            list.innerHTML = notifications.map(n => `
+                <div class="p-3 hover:bg-fisterra-mist transition-colors space-y-1">
+                    <div class="flex items-center justify-between">
+                        <p class="font-bold text-fisterra-navy">${n.title}</p>
+                        <span class="text-[10px] text-slate-400">${n.time}</span>
+                    </div>
+                    <p class="text-[11px] text-fisterra-slateText">${n.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        // ==================== MODULE D: BUZÓN QUEJAS Y SUGERENCIAS ====================
+        function renderBuzonTickets() {
+            const modFilter = document.getElementById('buzonFilterIdentity')?.value || 'todos';
+            const typeFilter = document.getElementById('buzonFilterType')?.value || 'todos';
+            const grid = document.getElementById('buzonTicketsGrid');
+            if (!grid) return;
+
+            const projectFiltered = buzonTickets.filter(t => currentProject === 'todos' || t.projectKey === currentProject);
+            const openCount = projectFiltered.filter(t => t.status !== 'Resuelto').length;
+            const idCount = projectFiltered.filter(t => t.mode === 'Identificado').length;
+            const anonCount = projectFiltered.filter(t => t.mode === 'Anónimo').length;
+
+            document.getElementById('buzonTotalCount').innerText = projectFiltered.length;
+            document.getElementById('buzonOpenCount').innerText = openCount;
+            document.getElementById('buzonIdentifiedCount').innerText = idCount;
+            document.getElementById('buzonAnonCount').innerText = anonCount;
+            const badge = document.getElementById('buzonPendingBadge');
+            if (badge) badge.innerText = openCount;
+
+            const visible = projectFiltered.filter(t => {
+                const m1 = modFilter === 'todos' || t.mode === modFilter;
+                const m2 = typeFilter === 'todos' || t.type === typeFilter;
+                return m1 && m2;
+            });
+
+            grid.innerHTML = visible.map(t => `
+                <div class="bg-white border border-fisterra-border p-4 rounded-xl shadow-sm flex flex-col justify-between gap-3">
+                    <div class="space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${t.type === 'Queja' ? 'bg-rose-50 text-rose-800 border border-rose-200' : 'bg-sky-50 text-fisterra-cyan border border-sky-200'}">${t.type}</span>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded ${t.mode === 'Anónimo' ? 'bg-slate-800 text-white' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}">${t.mode}</span>
+                            </div>
+                            <span class="text-[10px] text-slate-400 font-medium">${t.id} • ${t.date}</span>
+                        </div>
+                        <p class="text-[11px] font-semibold text-fisterra-navy">${t.workerRef}</p>
+                        <p class="text-xs text-fisterra-charcoal leading-relaxed bg-fisterra-mist p-3 rounded-lg border border-slate-200">"${t.message}"</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                        <span class="text-[11px] text-slate-500 font-medium">${t.projectName}</span>
+                        ${t.status !== 'Resuelto'
+                            ? `<button onclick="resolveBuzonTicket('${t.id}')" class="px-3 py-1.5 bg-fisterra-navy hover:bg-fisterra-navyLight text-white text-[11px] font-semibold rounded-lg">Marcar Resuelto</button>`
+                            : `<span class="text-[11px] font-bold text-fisterra-emerald flex items-center gap-1"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Resuelto</span>`
+                        }
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function resolveBuzonTicket(id) {
+            const ticket = buzonTickets.find(t => t.id === id);
+            if (!ticket) return;
+            ticket.status = 'Resuelto';
+            renderBuzonTickets();
+            updateDashboardModuleInsights();
+            showToast(`Reporte ${id} marcado como resuelto`);
+        }
+
+        function openNewTicketModal() {
+            document.getElementById('newTicketModal').classList.remove('hidden');
+        }
+
+        function closeNewTicketModal() {
+            document.getElementById('newTicketModal').classList.add('hidden');
+        }
+
+        function toggleTicketWorkerIdField() {
+            const mode = document.getElementById('ticketMode').value;
+            const wrap = document.getElementById('ticketWorkerIdWrapper');
+            if (mode === 'Anónimo') {
+                wrap.classList.add('hidden');
+            } else {
+                wrap.classList.remove('hidden');
+            }
+        }
+
+        function submitNewBuzonTicket() {
+            const mode = document.getElementById('ticketMode').value;
+            const workerId = document.getElementById('ticketWorkerId').value;
+            const type = document.getElementById('ticketType').value;
+            const projKey = document.getElementById('ticketProject').value;
+            const msg = document.getElementById('ticketMessage').value.trim();
+            if (!msg) return;
+
+            const projMap = {
+                cerro_colorado: 'Cerro Colorado (Sayula)',
+                haab_kiin: 'Haab Kiin (Yucatán)',
+                san_simon: 'San Simón (San Quintín)'
+            };
+
+            const newId = `BZ-${201 + buzonTickets.length}`;
+            buzonTickets.unshift({
+                id: newId,
+                mode: mode,
+                workerRef: mode === 'Anónimo' ? 'Anónimo (Identidad Protegida SHA-256)' : workerId,
+                type: type,
+                projectKey: projKey,
+                projectName: projMap[projKey] || 'Cerro Colorado (Sayula)',
+                date: 'Justo ahora',
+                status: 'Pendiente',
+                message: msg
+            });
+
+            closeNewTicketModal();
+            renderBuzonTickets();
+            updateDashboardModuleInsights();
+            showToast(`Reporte ${newId} recibido en el Centro de Mando`);
+        }
+
+        // ==================== MODULE E: CENSO CASA POR CASA ====================
+        function renderCensoModule() {
+            const data = censoMetricsByProject[currentProject];
+            const q1Pct = Math.round((data.q1Yes / data.total) * 100);
+            const q2Pct = Math.round((data.q2Pos / data.total) * 100);
+            const q3Pct = Math.round((data.q3Yes / data.total) * 100);
+
+            document.getElementById('censoTotalViviendas').innerText = `${data.total.toLocaleString()} hogares`;
+            document.getElementById('censoQ1YesPct').innerText = `${q1Pct}% (${data.q1Yes.toLocaleString()})`;
+            document.getElementById('censoQ1NoPct').innerText = `${100 - q1Pct}% (${(data.total - data.q1Yes).toLocaleString()})`;
+            document.getElementById('censoQ1Bar').style.width = `${q1Pct}%`;
+
+            document.getElementById('censoQ2PosPct').innerText = `${q2Pct}% (${data.q2Pos.toLocaleString()})`;
+            document.getElementById('censoQ2NegPct').innerText = `${100 - q2Pct}% (${(data.total - data.q2Pos).toLocaleString()})`;
+            document.getElementById('censoQ2Bar').style.width = `${q2Pct}%`;
+
+            document.getElementById('censoQ3YesPct').innerText = `${q3Pct}% (${data.q3Yes.toLocaleString()})`;
+            document.getElementById('censoQ3NoPct').innerText = `${100 - q3Pct}% (${(data.total - data.q3Yes).toLocaleString()})`;
+            document.getElementById('censoQ3Bar').style.width = `${q3Pct}%`;
+
+            if (censoChartInstance) {
+                censoChartInstance.data.datasets[0].data = [q1Pct, q2Pct, q3Pct];
+                censoChartInstance.data.datasets[1].data = [100 - q1Pct, 100 - q2Pct, 100 - q3Pct];
+                censoChartInstance.update();
+            }
+
+            const streamBody = document.getElementById('censoStreamTableBody');
+            if (streamBody) {
+                const logs = censoRecentLogs.filter(l => currentProject === 'todos' || l.projectKey === currentProject);
+                streamBody.innerHTML = logs.map(l => `
+                    <tr>
+                        <td class="p-3">
+                            <span class="font-bold text-fisterra-navy tabular-nums">${l.folio}</span>
+                            <span class="block text-[10px] text-slate-500">${l.locality}</span>
+                        </td>
+                        <td class="p-3 font-semibold ${l.q1 === 'Sí' ? 'text-fisterra-emerald' : 'text-slate-500'}">${l.q1}</td>
+                        <td class="p-3 font-semibold ${l.q2 === 'Positivo' ? 'text-fisterra-emerald' : 'text-rose-700'}">${l.q2}</td>
+                        <td class="p-3 font-semibold ${l.q3 === 'Sí' ? 'text-fisterra-cyan' : 'text-slate-500'}">${l.q3}</td>
+                        <td class="p-3 text-right text-[11px] text-slate-400">${l.time}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function simulateNewCensoEntry() {
+            const targetKey = currentProject === 'todos' ? 'cerro_colorado' : currentProject;
+            censoMetricsByProject[targetKey].total += 1;
+            censoMetricsByProject[targetKey].q1Yes += 1;
+            censoMetricsByProject[targetKey].q2Pos += 1;
+            censoMetricsByProject[targetKey].q3Yes += 1;
+
+            if (targetKey !== 'todos') {
+                censoMetricsByProject.todos.total += 1;
+                censoMetricsByProject.todos.q1Yes += 1;
+                censoMetricsByProject.todos.q2Pos += 1;
+                censoMetricsByProject.todos.q3Yes += 1;
+            }
+
+            const locNames = {
+                cerro_colorado: 'Sayula de Alemán • Sector Norte',
+                haab_kiin: 'Yucatán • Localidad Sur',
+                san_simon: 'San Quintín • Colonia Reforma'
+            };
+
+            censoRecentLogs.unshift({
+                folio: `CS-${1420 + censoRecentLogs.length}`,
+                projectKey: targetKey,
+                locality: locNames[targetKey],
+                q1: 'Sí',
+                q2: 'Positivo',
+                q3: 'Sí',
+                time: 'Justo ahora'
+            });
+
+            renderCensoModule();
+            updateDashboardModuleInsights();
+            showToast('Nueva encuesta casa por casa recibida en tiempo real');
+        }
+
+        // ==================== FLOATING EXECUTIVE AI ASSISTANT ====================
+        function toggleExecutiveAIChat() {
+            const panel = document.getElementById('executiveAiPanel');
+            if (!panel) return;
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                document.getElementById('aiChatInput').focus();
+            }
+        }
+
+        function askQuickExecutiveQuestion(question) {
+            document.getElementById('aiChatInput').value = question;
+            handleExecutiveAiSubmit(new Event('submit'));
+        }
+
+        function handleExecutiveAiSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('aiChatInput');
+            const q = input.value.trim();
+            if (!q) return;
+
+            const container = document.getElementById('aiChatMessages');
+            container.innerHTML += `
+                <div class="bg-fisterra-navy text-white p-3 rounded-xl ml-6 leading-relaxed shadow-sm">
+                    ${q}
+                </div>
+            `;
+            input.value = '';
+
+            const p = projectMetrics[currentProject];
+            const openBuzon = buzonTickets.filter(t => t.status !== 'Resuelto').length;
+            const pendingSubs = subRequests.filter(s => s.status !== 'Aprobado por Fisterra').length;
+            const cData = censoMetricsByProject[currentProject];
+            const q2Pct = Math.round((cData.q2Pos / cData.total) * 100);
+            const q3Pct = Math.round((cData.q3Yes / cData.total) * 100);
+
+            let reply = `En <strong>${p.name}</strong> contamos con <strong>${(p.trabajadores + p.proveedores).toLocaleString()} registros</strong> (${p.aptos.toLocaleString()} Aptos y ${p.contratados.toLocaleString()} Contratados). `;
+            const lower = q.toLowerCase();
+
+            if (lower.includes('48') || lower.includes('riesgo') || lower.includes('alerta')) {
+                reply = `<strong>Semáforo de Riesgo (${p.name}):</strong> Hay <strong>${p.pending48h} expedientes</strong> pendientes >48h frente a un límite máximo de ${p.threshold}. Estatus actual: <strong>${p.semaforo}</strong>.`;
+            } else if (lower.includes('queja') || lower.includes('buzón') || lower.includes('buzon')) {
+                reply = `<strong>Buzón Interno:</strong> Tenemos <strong>${openBuzon} reportes abiertos</strong> (${buzonTickets.filter(t => t.mode === 'Anónimo').length} anónimos). Los temas prioritarios son dotación de EPP y rutas de transporte en Cerro Colorado.`;
+            } else if (lower.includes('subcontratista') || lower.includes('joya') || lower.includes('solicitud')) {
+                reply = `<strong>Módulo "La Joya":</strong> Existen <strong>${pendingSubs} solicitud(es) pendiente(s)</strong> de aprobación directiva (ej. ${subRequests[0]?.subCompany || 'Empresa F1'} para ${subRequests[0]?.trade || 'Albañil'}).`;
+            } else if (lower.includes('censo') || lower.includes('casa')) {
+                reply = `<strong>Censo Casa por Casa (${cData.total.toLocaleString()} hogares):</strong> El <strong>${q2Pct}%</strong> percibe un impacto positivo y el <strong>${q3Pct}%</strong> está interesado en trabajar en la planta fotovoltaica.`;
+            }
+
+            setTimeout(() => {
+                container.innerHTML += `
+                    <div class="bg-white border border-fisterra-border p-3 rounded-xl text-fisterra-charcoal leading-relaxed shadow-sm">
+                        <span class="text-[10px] font-bold text-fisterra-emerald block mb-1">Copiloto Ejecutivo Fisterra:</span>
+                        ${reply}
+                    </div>
+                `;
+                container.scrollTop = container.scrollHeight;
+            }, 220);
+        }
+
+        // ==================== TOAST HELPER ====================
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const label = document.getElementById('toastMessage');
+            if (!toast || !label) return;
+            label.innerText = msg;
+            toast.classList.remove('translate-y-28', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-28', 'opacity-0');
+            }, 3000);
+        }
+
+        // ==================== CHARTS INITIALIZATION ====================
+        function initCharts() {
+            const donutCtx = document.getElementById('statusDonutChart');
+            if (donutCtx) {
+                statusChartInstance = new Chart(donutCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Aptos', 'Pendientes', 'Contratados', 'Rechazados'],
+                        datasets: [{
+                            data: [1944, 512, 682, 109],
+                            backgroundColor: ['#00A878', '#D97706', '#0A192F', '#DC2626'],
+                            borderWidth: 2,
+                            borderColor: '#FFFFFF'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '68%',
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+
+            const barCtx = document.getElementById('tradesBarChart');
+            if (barCtx) {
+                tradesChartInstance = new Chart(barCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Albañilería', 'Soldadura', 'Electricidad', 'Operador Maq.', 'Seguridad'],
+                        datasets: [{
+                            label: 'Registros',
+                            data: [980, 560, 420, 380, 505],
+                            backgroundColor: '#0077B6',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: '#334155', font: { size: 10 } } },
+                            y: { grid: { color: '#E2E8F0' }, ticks: { color: '#334155', font: { size: 10 } } }
+                        }
+                    }
+                });
+            }
+
+            const lineCtx = document.getElementById('registrationsLineChart');
+            if (lineCtx) {
+                lineChartInstance = new Chart(lineCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6'],
+                        datasets: [{
+                            label: 'Acumulado',
+                            data: [320, 680, 1120, 1690, 2240, 2845],
+                            borderColor: '#00A878',
+                            backgroundColor: 'rgba(0, 168, 120, 0.12)',
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: '#334155', font: { size: 10 } } },
+                            y: { grid: { color: '#E2E8F0' }, ticks: { color: '#334155', font: { size: 10 } } }
+                        }
+                    }
+                });
+            }
+
+            const censoCtx = document.getElementById('censoBarChart');
+            if (censoCtx) {
+                censoChartInstance = new Chart(censoCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['1. Conoce Fisterra', '2. Impacto Positivo', '3. Interés Empleo'],
+                        datasets: [
+                            { label: 'Sí / Positivo (%)', data: [74, 86, 79], backgroundColor: '#00A878', borderRadius: 4 },
+                            { label: 'No / Negativo (%)', data: [26, 14, 21], backgroundColor: '#CBD5E1', borderRadius: 4 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } },
+                        scales: {
+                            x: { stacked: true, grid: { display: false }, ticks: { color: '#334155', font: { size: 10 } } },
+                            y: { stacked: true, max: 100, grid: { color: '#E2E8F0' }, ticks: { color: '#334155', font: { size: 10 } } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // ==================== BOOTSTRAP APP ON LOAD ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            updateDashboardUI();
+            renderExpedienteTable();
+            renderTalentPool();
+            renderSubRequests();
+            renderBuzonTickets();
+            renderCensoModule();
+            renderNotifications();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
